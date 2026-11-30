@@ -34,8 +34,8 @@ export default function HomePage() {
         style={{
           position: 'relative',
           minHeight: '100vh',
-          paddingTop: '112px',
-          paddingBottom: '112px',
+          paddingTop: '120px',
+          paddingBottom: '120px',
           background: '#030b17',
           color: '#ffffff',
           overflow: 'hidden',
@@ -46,6 +46,7 @@ export default function HomePage() {
         {/* Full-Screen Background Video */}
         <video
           key={content.heroVideoUrl || '/assets/hero-water-treatment.mp4'}
+          src={content.heroVideoUrl || '/assets/hero-water-treatment.mp4'}
           autoPlay
           loop
           muted
@@ -62,9 +63,7 @@ export default function HomePage() {
             objectPosition: 'center center',
             zIndex: 0,
           }}
-        >
-          <source src={content.heroVideoUrl || '/assets/hero-water-treatment.mp4'} type="video/mp4" />
-        </video>
+        />
 
         {/* Cinematic Gradient Scrim for Crisp Text Readability */}
         <div
