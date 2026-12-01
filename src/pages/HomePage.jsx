@@ -267,6 +267,45 @@ export default function HomePage() {
                 />
               </div>
 
+              {/* Animated Brand Logo Reveal Showcase */}
+              <div
+                style={{
+                  position: 'relative',
+                  borderRadius: '16px',
+                  overflow: 'hidden',
+                  aspectRatio: '16 / 9',
+                  marginBottom: '18px',
+                  background: '#030b17',
+                  border: '1px solid rgba(56, 189, 248, 0.3)',
+                  boxShadow: '0 14px 32px -10px rgba(6, 182, 212, 0.35)',
+                }}
+              >
+                <video
+                  key={content.brandVideoUrl || '/assets/brand-logo-reveal.mp4'}
+                  src={content.brandVideoUrl || '/assets/brand-logo-reveal.mp4'}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  poster={content.companyLogoUrl || '/assets/intech-hex-badge.jpeg'}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    display: 'block',
+                  }}
+                />
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    pointerEvents: 'none',
+                    boxShadow: 'inset 0 0 24px rgba(2, 132, 199, 0.22)',
+                  }}
+                />
+              </div>
+
               {/* Core Treatment Programs */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '20px' }}>
                 {[

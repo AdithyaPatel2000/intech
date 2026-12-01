@@ -23,6 +23,7 @@ export const DEFAULT_SITE_CONTENT = {
   heroSecondaryBtn: 'Dealership & Quote',
   heroVideoUrl: '/assets/hero-water-treatment.mp4',
   heroPosterUrl: '/assets/water-droplet-hero.jpeg',
+  brandVideoUrl: '/assets/brand-logo-reveal.mp4',
   heroCardLocation: 'IDA Jeedimetla, Hyderabad • Since 2005',
   heroCardFooterText: 'Customer-Certified Sales & Service Credibility',
   stats: [

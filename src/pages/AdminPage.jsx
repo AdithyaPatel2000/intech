@@ -1211,6 +1211,18 @@ export default function AdminPage() {
                       aspectHint="Transparent PNG"
                     />
                   </div>
+                  <div style={{ marginBottom: '16px' }}>
+                    <MediaUploadField
+                      label="Brand Logo Reveal Video (Home Hero Card)"
+                      value={formState.brandVideoUrl}
+                      defaultValue="/assets/brand-logo-reveal.mp4"
+                      onChange={(v) => setFormState({ ...formState, brandVideoUrl: v })}
+                      accept="video/*"
+                      mediaType="video"
+                      folder="brand"
+                      aspectHint="16:9 MP4/WebM (max 80 MB)"
+                    />
+                  </div>
                   <div className="grid-3" style={{ gap: '14px' }}>
                     <Field label="Company Name *" value={formState.companyName} error={contentErrors.companyName} onChange={(v) => setFormState({ ...formState, companyName: v })} />
                     <Field label="Navbar Subtitle" value={formState.navSubtitle} onChange={(v) => setFormState({ ...formState, navSubtitle: v })} />

@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Play, Image as ImageIcon, Film, X, LayoutGrid } from 'lucide-react';
+import { Play, Image as ImageIcon, Film, X, LayoutGrid, Maximize2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { GALLERY_CATEGORIES, DEFAULT_GALLERY_ITEMS } from '../data/galleryDefaults';
 import { fetchGalleryItems } from '../firebase/galleryService';
 
@@ -53,15 +53,18 @@ export default function GalleryPage() {
           </p>
         </motion.div>
 
-        {/* Filter Bar: Media Type (Left) + Categories (Right) */}
+        {/* Glassy Filter Bar */}
         <div
+          className="glass-card"
           style={{
             display: 'flex',
             flexWrap: 'wrap',
             justifyContent: 'space-between',
             alignItems: 'center',
             gap: '12px',
-            marginBottom: '24px',
+            padding: '14px 18px',
+            borderRadius: '20px',
+            marginBottom: '28px',
           }}
         >
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -135,230 +138,291 @@ export default function GalleryPage() {
           </div>
         </div>
 
-        {/* Bento Gallery Grid */}
-        <div className="intech-gallery-bento">
-          {filtered.map((item) => {
-            const tileClass =
-              item.tileSize === 'wide'
-                ? 'tile-wide'
-                : item.tileSize === 'tall'
-                ? 'tile-tall'
-                : 'tile-square';
-            return (
+        {/* Clean Frosted-Glass Media Grid */}
+        <motion.div layout className="grid-3" style={{ gap: '22px' }}>
+          <AnimatePresence>
+            {filtered.map((item, idx) => (
               <motion.div
                 key={item.id}
                 layout
-                whileHover={{ y: -4 }}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                whileHover={{ y: -6 }}
+                transition={{ duration: 0.3, delay: (idx % 3) * 0.04 }}
                 onClick={() => setLightboxItem(item)}
-                className={`gallery-tile ${tileClass}`}
+                className="glass-card gallery-glass-card"
                 style={{
-                  position: 'relative',
-                  borderRadius: '18px',
-                  overflow: 'hidden',
+                  borderRadius: '22px',
+                  padding: '12px',
                   cursor: 'pointer',
-                  background: '#061830',
-                  border: '1px solid rgba(148, 163, 184, 0.2)',
-                  boxShadow: '0 12px 30px -10px rgba(15, 23, 42, 0.14)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
                 }}
               >
-                {item.mediaType === 'video' ? (
-                  <video
-                    src={item.url}
-                    poster={item.posterUrl || undefined}
-                    muted
-                    loop
-                    playsInline
-                    autoPlay
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                  />
-                ) : (
-                  <img
-                    src={item.url}
-                    alt={item.title}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                  />
-                )}
-
-                <div
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    background: 'linear-gradient(180deg, rgba(3,11,23,0.12) 0%, rgba(3,11,23,0.15) 45%, rgba(3,11,23,0.85) 100%)',
-                  }}
-                />
-
-                {/* Top Category & Media Badges */}
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: '12px',
-                    left: '12px',
-                    right: '12px',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: '8px',
-                  }}
-                >
-                  <span
-                    style={{
-                      padding: '4px 10px',
-                      borderRadius: '999px',
-                      background: 'rgba(3, 11, 23, 0.72)',
-                      backdropFilter: 'blur(8px)',
-                      color: '#e0f2fe',
-                      fontSize: '0.72rem',
-                      fontWeight: 700,
-                    }}
-                  >
-                    {item.category}
-                  </span>
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      padding: '4px 9px',
-                      borderRadius: '999px',
-                      background: item.mediaType === 'video' ? '#0284c7' : 'rgba(15, 23, 42, 0.72)',
-                      color: '#ffffff',
-                      fontSize: '0.72rem',
-                      fontWeight: 700,
-                    }}
-                  >
-                    {item.mediaType === 'video' ? <Play size={11} /> : <ImageIcon size={11} />}
-                    <span>{item.mediaType === 'video' ? item.duration || 'VIDEO' : 'PHOTO'}</span>
-                  </span>
-                </div>
-
-                {/* Center Play Icon for Video */}
-                {item.mediaType === 'video' && (
+                <div>
+                  {/* Crisp 16:10 Media Frame */}
                   <div
                     style={{
-                      position: 'absolute',
-                      top: '50%',
-                      left: '50%',
-                      transform: 'translate(-50%, -50%)',
-                      width: '54px',
-                      height: '54px',
-                      borderRadius: '50%',
-                      background: 'rgba(2, 132, 199, 0.85)',
-                      color: '#ffffff',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      boxShadow: '0 8px 24px rgba(2, 132, 199, 0.5)',
+                      position: 'relative',
+                      aspectRatio: '16 / 10',
+                      borderRadius: '15px',
+                      overflow: 'hidden',
+                      background: '#061830',
+                      border: '1px solid rgba(148, 163, 184, 0.2)',
                     }}
                   >
-                    <Play size={22} fill="#ffffff" />
-                  </div>
-                )}
+                    {item.mediaType === 'video' ? (
+                      <video
+                        src={item.url}
+                        poster={item.posterUrl || undefined}
+                        muted
+                        loop
+                        playsInline
+                        autoPlay
+                        className="gallery-media-zoom"
+                        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                      />
+                    ) : (
+                      <img
+                        src={item.url}
+                        alt={item.title}
+                        className="gallery-media-zoom"
+                        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                      />
+                    )}
 
-                {/* Bottom Caption */}
-                <div style={{ position: 'absolute', bottom: '14px', left: '14px', right: '14px', color: '#ffffff' }}>
-                  <div className="font-display" style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '3px' }}>
-                    {item.title}
+                    {/* Top Glass Corner Badges */}
+                    <div
+                      style={{
+                        position: 'absolute',
+                        top: '10px',
+                        left: '10px',
+                        right: '10px',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: '8px',
+                        pointerEvents: 'none',
+                      }}
+                    >
+                      <span
+                        style={{
+                          padding: '4px 10px',
+                          borderRadius: '999px',
+                          background: 'rgba(3, 11, 23, 0.68)',
+                          backdropFilter: 'blur(8px)',
+                          color: '#e0f2fe',
+                          fontSize: '0.7rem',
+                          fontWeight: 700,
+                        }}
+                      >
+                        {item.category}
+                      </span>
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          padding: '4px 9px',
+                          borderRadius: '999px',
+                          background: item.mediaType === 'video' ? 'rgba(2, 132, 199, 0.9)' : 'rgba(15, 23, 42, 0.7)',
+                          backdropFilter: 'blur(8px)',
+                          color: '#ffffff',
+                          fontSize: '0.7rem',
+                          fontWeight: 700,
+                        }}
+                      >
+                        {item.mediaType === 'video' ? <Play size={10} /> : <ImageIcon size={10} />}
+                        <span>{item.mediaType === 'video' ? item.duration || 'VIDEO' : 'PHOTO'}</span>
+                      </span>
+                    </div>
+
+                    {/* Center Play Icon for Video */}
+                    {item.mediaType === 'video' && (
+                      <div
+                        style={{
+                          position: 'absolute',
+                          top: '50%',
+                          left: '50%',
+                          transform: 'translate(-50%, -50%)',
+                          width: '50px',
+                          height: '50px',
+                          borderRadius: '50%',
+                          background: 'rgba(2, 132, 199, 0.85)',
+                          backdropFilter: 'blur(8px)',
+                          border: '2px solid rgba(255, 255, 255, 0.65)',
+                          color: '#ffffff',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          boxShadow: '0 10px 26px rgba(2, 132, 199, 0.5)',
+                        }}
+                      >
+                        <Play size={20} fill="#ffffff" />
+                      </div>
+                    )}
                   </div>
-                  <div style={{ fontSize: '0.78rem', color: '#cbd5e1', lineHeight: 1.4 }}>
-                    {item.description}
+
+                  {/* Clean Card Content Below Image */}
+                  <div style={{ padding: '14px 6px 6px' }}>
+                    <h3
+                      className="font-display"
+                      style={{
+                        fontSize: '1.03rem',
+                        fontWeight: 700,
+                        color: '#0f172a',
+                        marginBottom: '6px',
+                        lineHeight: 1.3,
+                      }}
+                    >
+                      {item.title}
+                    </h3>
+                    {item.description && (
+                      <p
+                        style={{
+                          fontSize: '0.84rem',
+                          color: '#475569',
+                          lineHeight: 1.55,
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                        }}
+                      >
+                        {item.description}
+                      </p>
+                    )}
                   </div>
+                </div>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '10px 6px 4px',
+                    marginTop: '6px',
+                    borderTop: '1px solid rgba(2, 132, 199, 0.1)',
+                    fontSize: '0.8rem',
+                    fontWeight: 700,
+                    color: '#0284c7',
+                  }}
+                >
+                  <span>{item.mediaType === 'video' ? 'Play Video Reel' : 'View Fullscreen'}</span>
+                  <Maximize2 size={14} />
                 </div>
               </motion.div>
-            );
-          })}
-        </div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
       </div>
 
-      {/* Lightbox Modal */}
+      {/* Lightbox Modal with Prev/Next Navigation */}
       <AnimatePresence>
-        {lightboxItem && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setLightboxItem(null)}
-            style={{
-              position: 'fixed',
-              inset: 0,
-              zIndex: 80,
-              background: 'rgba(2, 8, 19, 0.88)',
-              backdropFilter: 'blur(8px)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '20px',
-            }}
-          >
-            <div
-              onClick={(e) => e.stopPropagation()}
+        {lightboxItem && (() => {
+          const currentIdx = filtered.findIndex((i) => i.id === lightboxItem.id);
+          const hasPrev = filtered.length > 1;
+          const goPrev = () => setLightboxItem(filtered[(currentIdx - 1 + filtered.length) % filtered.length]);
+          const goNext = () => setLightboxItem(filtered[(currentIdx + 1) % filtered.length]);
+
+          return (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setLightboxItem(null)}
               style={{
-                width: '100%',
-                maxWidth: '900px',
-                background: '#061830',
-                borderRadius: '20px',
-                overflow: 'hidden',
-                border: '1px solid rgba(56, 189, 248, 0.3)',
+                position: 'fixed',
+                inset: 0,
+                zIndex: 80,
+                background: 'rgba(2, 8, 19, 0.88)',
+                backdropFilter: 'blur(12px)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '20px',
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', borderBottom: '1px solid rgba(148, 163, 184, 0.16)', color: '#ffffff' }}>
-                <div>
-                  <div className="font-display" style={{ fontWeight: 700, fontSize: '1.05rem' }}>{lightboxItem.title}</div>
-                  <div style={{ fontSize: '0.78rem', color: '#7dd3fc' }}>{lightboxItem.category}</div>
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.2 }}
+                onClick={(e) => e.stopPropagation()}
+                style={{
+                  width: '100%',
+                  maxWidth: '920px',
+                  background: 'linear-gradient(145deg, rgba(10, 30, 58, 0.94), rgba(4, 16, 34, 0.96))',
+                  borderRadius: '22px',
+                  overflow: 'hidden',
+                  border: '1px solid rgba(125, 211, 252, 0.3)',
+                  boxShadow: '0 32px 80px rgba(0, 0, 0, 0.6)',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', borderBottom: '1px solid rgba(148, 163, 184, 0.16)', color: '#ffffff' }}>
+                  <div>
+                    <div className="font-display" style={{ fontWeight: 700, fontSize: '1.05rem' }}>{lightboxItem.title}</div>
+                    <div style={{ fontSize: '0.78rem', color: '#7dd3fc' }}>{lightboxItem.category}</div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    {hasPrev && (
+                      <>
+                        <button
+                          type="button"
+                          aria-label="Previous media"
+                          onClick={goPrev}
+                          style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: '#ffffff', width: '34px', height: '34px', borderRadius: '9px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                        >
+                          <ChevronLeft size={18} />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Next media"
+                          onClick={goNext}
+                          style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: '#ffffff', width: '34px', height: '34px', borderRadius: '9px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                        >
+                          <ChevronRight size={18} />
+                        </button>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      aria-label="Close lightbox"
+                      onClick={() => setLightboxItem(null)}
+                      style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: '#ffffff', width: '34px', height: '34px', borderRadius: '9px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                    >
+                      <X size={18} />
+                    </button>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  aria-label="Close lightbox"
-                  onClick={() => setLightboxItem(null)}
-                  style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: '#ffffff', width: '34px', height: '34px', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
-                >
-                  <X size={18} />
-                </button>
-              </div>
-              <div style={{ background: '#020813', maxHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                {lightboxItem.mediaType === 'video' ? (
-                  <video src={lightboxItem.url} controls autoPlay playsInline style={{ width: '100%', maxHeight: '70vh' }} />
-                ) : (
-                  <img src={lightboxItem.url} alt={lightboxItem.title} style={{ maxWidth: '100%', maxHeight: '70vh', objectFit: 'contain' }} />
+                <div style={{ background: '#020813', maxHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  {lightboxItem.mediaType === 'video' ? (
+                    <video src={lightboxItem.url} controls autoPlay playsInline style={{ width: '100%', maxHeight: '70vh' }} />
+                  ) : (
+                    <img src={lightboxItem.url} alt={lightboxItem.title} style={{ maxWidth: '100%', maxHeight: '70vh', objectFit: 'contain' }} />
+                  )}
+                </div>
+                {lightboxItem.description && (
+                  <div style={{ padding: '14px 18px', color: '#cbd5e1', fontSize: '0.9rem' }}>
+                    {lightboxItem.description}
+                  </div>
                 )}
-              </div>
-              {lightboxItem.description && (
-                <div style={{ padding: '14px 18px', color: '#cbd5e1', fontSize: '0.9rem' }}>
-                  {lightboxItem.description}
-                </div>
-              )}
-            </div>
-          </motion.div>
-        )}
+              </motion.div>
+            </motion.div>
+          );
+        })()}
       </AnimatePresence>
 
       <style>{`
-        .intech-gallery-bento {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          grid-auto-rows: 240px;
-          gap: 18px;
+        .gallery-media-zoom {
+          transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .tile-wide {
-          grid-column: span 2;
-        }
-        .tile-tall {
-          grid-row: span 2;
-        }
-        @media (max-width: 900px) {
-          .intech-gallery-bento {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            grid-auto-rows: 220px;
-          }
+        .gallery-glass-card:hover .gallery-media-zoom {
+          transform: scale(1.05);
         }
         @media (max-width: 600px) {
-          .intech-gallery-bento {
-            grid-template-columns: 1fr;
-            grid-auto-rows: 240px;
-          }
-          .tile-wide, .tile-tall {
-            grid-column: span 1;
-            grid-row: span 1;
-          }
           .products-filter-bar {
             flex-wrap: nowrap !important;
             overflow-x: auto !important;

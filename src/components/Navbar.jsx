@@ -1,16 +1,27 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, PhoneCall, ArrowRight } from 'lucide-react';
+import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
+import {
+  Menu,
+  X,
+  PhoneCall,
+  ArrowRight,
+  Home,
+  FlaskConical,
+  Wrench,
+  Images,
+  Building2,
+  MessageSquareText,
+} from 'lucide-react';
 import { useSiteContent } from '../context/SiteContentContext';
 
 const NAV_LINKS = [
-  { to: '/', label: 'Home' },
-  { to: '/products', label: 'Products' },
-  { to: '/services', label: 'Services' },
-  { to: '/gallery', label: 'Gallery' },
-  { to: '/about', label: 'About Us' },
-  { to: '/contact', label: 'Enquiries & Contact' },
+  { to: '/', label: 'Home', icon: Home },
+  { to: '/products', label: 'Products', icon: FlaskConical },
+  { to: '/services', label: 'Services', icon: Wrench },
+  { to: '/gallery', label: 'Gallery', icon: Images },
+  { to: '/about', label: 'About Us', icon: Building2 },
+  { to: '/contact', label: 'Enquiries & Contact', icon: MessageSquareText },
 ];
 
 export default function Navbar() {
@@ -22,13 +33,9 @@ export default function Navbar() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
-    window.addEventListener('scroll', onScroll);
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [location.pathname]);
 
   const solidHeader = scrolled || !isHome;
 
@@ -40,7 +47,7 @@ export default function Navbar() {
         left: 0,
         right: 0,
         zIndex: 50,
-        transition: 'all 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
+        transition: 'background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease',
         background: solidHeader ? 'rgba(255, 255, 255, 0.94)' : 'rgba(3, 11, 23, 0.5)',
         backdropFilter: 'blur(16px)',
         WebkitBackdropFilter: 'blur(16px)',
@@ -115,56 +122,96 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Nav */}
-        <nav
-          className="desktop-nav"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-          }}
-        >
-          {NAV_LINKS.map((item) => {
-            const active = location.pathname === item.to;
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                style={{
-                  position: 'relative',
-                  padding: '9px 14px',
-                  fontSize: '0.9rem',
-                  fontWeight: active ? 600 : 500,
-                  color: active
-                    ? solidHeader
-                      ? '#0284c7'
-                      : '#38bdf8'
-                    : solidHeader
-                    ? '#334155'
-                    : '#e2e8f0',
-                  borderRadius: '10px',
-                  transition: 'color 0.2s ease',
-                }}
-              >
-                {item.label}
-                {active && (
+        <LayoutGroup id="navbar-tabs">
+          <nav
+            className="desktop-nav"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              padding: '5px',
+              borderRadius: '999px',
+              background: solidHeader
+                ? 'rgba(241, 245, 249, 0.72)'
+                : 'rgba(15, 42, 74, 0.45)',
+              border: solidHeader
+                ? '1px solid rgba(2, 132, 199, 0.14)'
+                : '1px solid rgba(125, 211, 252, 0.18)',
+              backdropFilter: 'blur(12px)',
+              WebkitBackdropFilter: 'blur(12px)',
+            }}
+          >
+            {NAV_LINKS.map((item) => {
+              const active = location.pathname === item.to;
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  style={{
+                    position: 'relative',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '8px 14px',
+                    fontSize: '0.88rem',
+                    fontWeight: active ? 700 : 500,
+                    color: active
+                      ? solidHeader
+                        ? '#0369a1'
+                        : '#7dd3fc'
+                      : solidHeader
+                      ? '#475569'
+                      : '#e2e8f0',
+                    borderRadius: '999px',
+                    transition: 'color 0.15s ease',
+                    zIndex: 1,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
                   <motion.span
-                    layoutId="nav-active-pill"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    animate={
+                      active
+                        ? { scale: [0.8, 1.18, 1], rotate: [0, -8, 0] }
+                        : { scale: 1, rotate: 0 }
+                    }
+                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                     style={{
-                      position: 'absolute',
-                      inset: 0,
-                      borderRadius: '10px',
-                      background: solidHeader
-                        ? 'rgba(2, 132, 199, 0.1)'
-                        : 'rgba(56, 189, 248, 0.14)',
-                      zIndex: -1,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      opacity: active ? 1 : 0.65,
+                      color: active ? (solidHeader ? '#0284c7' : '#38bdf8') : 'currentColor',
                     }}
-                  />
-                )}
-              </Link>
-            );
-          })}
-        </nav>
+                  >
+                    <Icon size={15} />
+                  </motion.span>
+                  <span>{item.label}</span>
+                  {active && (
+                    <motion.span
+                      layoutId="nav-active-pill"
+                      transition={{ type: 'spring', stiffness: 620, damping: 40, mass: 0.5 }}
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        borderRadius: '999px',
+                        background: solidHeader
+                          ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(224, 242, 254, 0.9))'
+                          : 'linear-gradient(135deg, rgba(2, 132, 199, 0.34), rgba(6, 182, 212, 0.26))',
+                        border: solidHeader
+                          ? '1px solid rgba(2, 132, 199, 0.24)'
+                          : '1px solid rgba(125, 211, 252, 0.36)',
+                        boxShadow: solidHeader
+                          ? '0 4px 14px -4px rgba(2, 132, 199, 0.22), inset 0 1px 0 rgba(255,255,255,1)'
+                          : '0 4px 16px -4px rgba(6, 182, 212, 0.35)',
+                        zIndex: -1,
+                      }}
+                    />
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+        </LayoutGroup>
 
         <div className="desktop-nav" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <Link to="/contact" className="btn-primary" style={{ padding: '10px 18px', fontSize: '0.86rem', minHeight: '40px' }}>
@@ -215,6 +262,7 @@ export default function Navbar() {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
+            onClick={() => setMobileOpen(false)}
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
