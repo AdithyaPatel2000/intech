@@ -31,8 +31,8 @@ export default function Footer() {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
               <img
-                src="/assets/intech-hex-badge.jpeg"
-                alt="INTECH Chemicals"
+                src={content.companyLogoUrl || '/assets/intech-hex-badge.jpeg'}
+                alt={content.companyName || 'INTECH Chemicals'}
                 style={{ width: '48px', height: '48px', borderRadius: '10px', objectFit: 'cover' }}
               />
               <div>

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Droplets, Flame, Wind, Recycle, ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
+import { useSiteContent } from '../context/SiteContentContext';
 
 const STAGES = [
   {
@@ -83,8 +84,16 @@ const STAGES = [
 ];
 
 export default function TreatmentFlowSection() {
+  const { content } = useSiteContent();
   const [activeIdx, setActiveIdx] = useState(0);
   const [paused, setPaused] = useState(false);
+
+  const stageImages = {
+    ro: content.flowRoImageUrl || '/assets/ro-plant.jpeg',
+    boiler: content.flowBoilerImageUrl || '/assets/boiler-unit.jpeg',
+    cooling: content.flowCoolingImageUrl || '/assets/cooling-towers.jpeg',
+    etp: content.flowEtpImageUrl || '/assets/etp-plant.jpeg',
+  };
 
   useEffect(() => {
     if (paused) return;
@@ -94,7 +103,8 @@ export default function TreatmentFlowSection() {
     return () => clearInterval(timer);
   }, [paused]);
 
-  const active = STAGES[activeIdx];
+  const baseActive = STAGES[activeIdx];
+  const active = { ...baseActive, image: stageImages[baseActive.id] || baseActive.image };
   const ActiveIcon = active.icon;
 
   return (
@@ -134,13 +144,13 @@ export default function TreatmentFlowSection() {
             }}
           >
             <Sparkles size={14} />
-            <span>Interactive Plant Treatment Loop</span>
+            <span>{content.flowSectionBadge || 'Interactive Plant Treatment Loop'}</span>
           </div>
           <h2 className="font-display" style={{ fontSize: 'clamp(1.85rem, 3.2vw, 2.65rem)', fontWeight: 800, color: '#0f172a', marginBottom: '14px' }}>
-            End-to-End <span className="text-gradient-brand">Water Chemistry</span> Across Every Stage
+            {content.flowSectionTitle || 'End-to-End Water Chemistry Across Every Stage'}
           </h2>
           <p style={{ color: '#475569', fontSize: '1.03rem', lineHeight: 1.65 }}>
-            Explore how INTECH CHEMICALS protects every drop—from raw water RO pretreatment and high-pressure boilers to cooling towers and zero-liquid-discharge recovery.
+            {content.flowSectionSubtitle || 'Explore how INTECH CHEMICALS protects every drop—from raw water RO pretreatment and high-pressure boilers to cooling towers and zero-liquid-discharge recovery.'}
           </p>
         </motion.div>
 

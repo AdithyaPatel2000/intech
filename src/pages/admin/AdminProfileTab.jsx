@@ -7,6 +7,7 @@ import {
   updateAdminCredentials,
   subscribeToAuth,
 } from '../../firebase/authService';
+import { isValidEmail, isValidPhone } from '../../utils/validation';
 
 export default function AdminProfileTab() {
   const [user, setUser] = useState(auth?.currentUser || null);
@@ -55,6 +56,14 @@ export default function AdminProfileTab() {
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     setProfileStatus({ type: '', text: '' });
+    if (!(profile.displayName || '').trim() || profile.displayName.trim().length < 2) {
+      setProfileStatus({ type: 'error', text: 'Display name must be at least 2 characters.' });
+      return;
+    }
+    if ((profile.phone || '').trim() && !isValidPhone(profile.phone)) {
+      setProfileStatus({ type: 'error', text: 'Enter a valid 10–15 digit contact phone number.' });
+      return;
+    }
     setSavingProfile(true);
     try {
       const updated = await saveAdminProfile({
@@ -86,6 +95,22 @@ export default function AdminProfileTab() {
       setCredStatus({
         type: 'error',
         text: 'Please modify your login email or enter a new password to update.',
+      });
+      return;
+    }
+
+    if (isChangingEmail && !isValidEmail(targetEmail)) {
+      setCredStatus({
+        type: 'error',
+        text: 'Please enter a valid email address.',
+      });
+      return;
+    }
+
+    if (!(credForm.currentPassword || '').trim()) {
+      setCredStatus({
+        type: 'error',
+        text: 'Current password is required to verify your identity.',
       });
       return;
     }

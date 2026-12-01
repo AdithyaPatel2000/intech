@@ -22,7 +22,12 @@ import {
   X,
   Plus,
   Images,
+  Eye,
+  EyeOff,
+  AlertCircle,
+  ShieldCheck,
 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   signInAdmin,
   signOutAdmin,
@@ -35,6 +40,9 @@ import { useSiteContent } from '../context/SiteContentContext';
 import AdminProductsTab from './admin/AdminProductsTab';
 import AdminProfileTab from './admin/AdminProfileTab';
 import AdminGalleryTab from './admin/AdminGalleryTab';
+import MediaUploadField from '../components/MediaUploadField';
+import WaterCanvas from '../components/WaterCanvas';
+import { isValidEmail, validateSiteContentForm } from '../utils/validation';
 
 export default function AdminPage() {
   const [user, setUser] = useState(null);
@@ -44,7 +52,9 @@ export default function AdminPage() {
   // Login form state
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState('');
+  const [loginFieldErrors, setLoginFieldErrors] = useState({});
   const [loggingIn, setLoggingIn] = useState(false);
 
   // Navigation & mobile drawer
@@ -60,6 +70,7 @@ export default function AdminPage() {
   // Site content editor state
   const { content, products, saveContent, resetContent, syncAllToFirestore } = useSiteContent();
   const [formState, setFormState] = useState(content);
+  const [contentErrors, setContentErrors] = useState({});
   const [savingContent, setSavingContent] = useState(false);
   const [saveBanner, setSaveBanner] = useState('');
   const [syncingAll, setSyncingAll] = useState(false);
@@ -113,9 +124,21 @@ export default function AdminPage() {
   const handleLogin = async (e) => {
     e.preventDefault();
     setLoginError('');
+    const errs = {};
+    if (!email.trim() || !isValidEmail(email)) {
+      errs.email = 'Enter a valid admin email address.';
+    }
+    if (!password || password.length < 6) {
+      errs.password = 'Password must be at least 6 characters.';
+    }
+    if (Object.keys(errs).length > 0) {
+      setLoginFieldErrors(errs);
+      return;
+    }
+    setLoginFieldErrors({});
     setLoggingIn(true);
     try {
-      await signInAdmin(email, password);
+      await signInAdmin(email.trim(), password);
     } catch (err) {
       setLoginError(err.message || 'Sign-in failed.');
     } finally {
@@ -135,11 +158,18 @@ export default function AdminPage() {
 
   const handleSaveContent = async (e) => {
     e.preventDefault();
+    const errs = validateSiteContentForm(formState);
+    if (Object.keys(errs).length > 0) {
+      setContentErrors(errs);
+      setSaveBanner('error:Please fix the highlighted validation errors (check Contact & Locations or Brand & Footer).');
+      return;
+    }
+    setContentErrors({});
     setSavingContent(true);
     setSaveBanner('');
     try {
       await saveContent(formState);
-      setSaveBanner('All website texts, addresses, phones, and footer details saved to Firestore.');
+      setSaveBanner('All website texts, logos, images, addresses, phones, and footer details saved to Firestore.');
     } finally {
       setSavingContent(false);
     }
@@ -186,100 +216,278 @@ export default function AdminPage() {
           alignItems: 'center',
           justifyContent: 'center',
           padding: '24px',
-          background: 'radial-gradient(circle at 20% 20%, #0b3364 0%, #061830 50%, #030b17 100%)',
+          position: 'relative',
+          overflow: 'hidden',
+          background: 'radial-gradient(circle at 20% 20%, #092b54 0%, #05162d 52%, #020813 100%)',
         }}
       >
+        {/* Animated Molecular Water Particles */}
         <div
-          className="glass-dark"
+          aria-hidden="true"
           style={{
-            width: '100%',
-            maxWidth: '420px',
-            borderRadius: '24px',
-            padding: '34px 28px',
-            color: '#ffffff',
-            boxShadow: '0 30px 70px -15px rgba(2, 132, 199, 0.4)',
+            position: 'absolute',
+            inset: 0,
+            opacity: 0.5,
+            mixBlendMode: 'screen',
+            pointerEvents: 'none',
+            zIndex: 0,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '22px' }}>
-            <img
-              src="/assets/intech-hex-badge.jpeg"
-              alt="INTECH Chemicals"
-              style={{ width: '48px', height: '48px', borderRadius: '12px', objectFit: 'cover' }}
-            />
-            <div>
-              <div className="font-display" style={{ fontSize: '1.2rem', fontWeight: 800 }}>
-                INTECH <span style={{ color: '#38bdf8' }}>ADMIN</span>
-              </div>
-              <div style={{ fontSize: '0.78rem', color: '#7dd3fc' }}>
-                Website &amp; Chemical Catalog Portal
+          <WaterCanvas />
+        </div>
+
+        {/* Drifting Luminous Aurora Orbs behind Glass Card */}
+        <motion.div
+          aria-hidden="true"
+          animate={{ x: [0, 36, -18, 0], y: [0, -28, 20, 0], scale: [1, 1.12, 0.96, 1] }}
+          transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
+          style={{
+            position: 'absolute',
+            top: '14%',
+            left: '22%',
+            width: '340px',
+            height: '340px',
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(6, 182, 212, 0.34) 0%, rgba(6, 182, 212, 0) 70%)',
+            filter: 'blur(24px)',
+            pointerEvents: 'none',
+            zIndex: 0,
+          }}
+        />
+        <motion.div
+          aria-hidden="true"
+          animate={{ x: [0, -32, 24, 0], y: [0, 26, -22, 0], scale: [1, 0.94, 1.1, 1] }}
+          transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
+          style={{
+            position: 'absolute',
+            bottom: '12%',
+            right: '20%',
+            width: '380px',
+            height: '380px',
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(2, 132, 199, 0.36) 0%, rgba(2, 132, 199, 0) 70%)',
+            filter: 'blur(28px)',
+            pointerEvents: 'none',
+            zIndex: 0,
+          }}
+        />
+
+        {/* Ultra-Glassy Login Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 28, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          style={{
+            position: 'relative',
+            zIndex: 1,
+            width: '100%',
+            maxWidth: '435px',
+            borderRadius: '28px',
+            padding: '36px 30px 30px',
+            color: '#ffffff',
+            background: 'linear-gradient(145deg, rgba(14, 37, 68, 0.66) 0%, rgba(6, 20, 42, 0.48) 100%)',
+            backdropFilter: 'blur(26px) saturate(180%)',
+            WebkitBackdropFilter: 'blur(26px) saturate(180%)',
+            border: '1px solid rgba(125, 211, 252, 0.28)',
+            boxShadow:
+              '0 32px 84px -18px rgba(2, 132, 199, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06) inset, inset 0 1px 0 rgba(255, 255, 255, 0.24)',
+            overflow: 'hidden',
+          }}
+        >
+          {/* Specular Top Glass Edge Highlight */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: '12%',
+              right: '12%',
+              height: '2px',
+              background: 'linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.85), transparent)',
+            }}
+          />
+
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.12 }}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '22px' }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <motion.img
+                animate={{ boxShadow: ['0 0 0 rgba(56,189,248,0)', '0 0 22px rgba(56,189,248,0.45)', '0 0 0 rgba(56,189,248,0)'] }}
+                transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
+                src={content.companyLogoUrl || '/assets/intech-hex-badge.jpeg'}
+                alt={content.companyName || 'INTECH Chemicals'}
+                style={{
+                  width: '48px',
+                  height: '48px',
+                  borderRadius: '13px',
+                  objectFit: 'cover',
+                  border: '1px solid rgba(125, 211, 252, 0.38)',
+                }}
+              />
+              <div>
+                <div className="font-display" style={{ fontSize: '1.2rem', fontWeight: 800 }}>
+                  INTECH <span style={{ color: '#38bdf8' }}>ADMIN</span>
+                </div>
+                <div style={{ fontSize: '0.76rem', color: '#7dd3fc' }}>
+                  Website &amp; Chemical Catalog Portal
+                </div>
               </div>
             </div>
-          </div>
-
-          <h1 className="font-display" style={{ fontSize: '1.45rem', fontWeight: 700, marginBottom: '6px' }}>
-            Sign in to Control Center
-          </h1>
-          <p style={{ fontSize: '0.88rem', color: '#94a3b8', marginBottom: '22px' }}>
-            Manage website texts, products, addresses, phones, footer details, enquiries, and admin credentials.
-          </p>
-
-          {loginError && (
-            <div
+            <span
               style={{
-                padding: '10px 12px',
-                borderRadius: '10px',
-                background: 'rgba(239, 68, 68, 0.16)',
-                border: '1px solid rgba(248, 113, 113, 0.4)',
-                color: '#fecaca',
-                fontSize: '0.86rem',
-                marginBottom: '16px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '5px 10px',
+                borderRadius: '999px',
+                background: 'rgba(16, 185, 129, 0.14)',
+                border: '1px solid rgba(52, 211, 153, 0.35)',
+                color: '#6ee7b7',
+                fontSize: '0.7rem',
+                fontWeight: 700,
+                flexShrink: 0,
               }}
             >
-              {loginError}
-            </div>
-          )}
+              <ShieldCheck size={12} />
+              Secured
+            </span>
+          </motion.div>
 
-          <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.2 }}
+          >
+            <h1 className="font-display" style={{ fontSize: '1.48rem', fontWeight: 800, marginBottom: '6px' }}>
+              Sign in to Control Center
+            </h1>
+            <p style={{ fontSize: '0.86rem', color: '#94a3b8', lineHeight: 1.55, marginBottom: '22px' }}>
+              Manage website texts, logos, images, products, enquiries, and admin credentials.
+            </p>
+          </motion.div>
+
+          <AnimatePresence>
+            {loginError && (
+              <motion.div
+                initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -6 }}
+                style={{
+                  padding: '10px 12px',
+                  borderRadius: '12px',
+                  background: 'rgba(239, 68, 68, 0.18)',
+                  border: '1px solid rgba(248, 113, 113, 0.45)',
+                  color: '#fecaca',
+                  fontSize: '0.85rem',
+                  marginBottom: '16px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                }}
+              >
+                <AlertCircle size={15} style={{ flexShrink: 0 }} />
+                <span>{loginError}</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <motion.form
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.28 }}
+            onSubmit={handleLogin}
+            noValidate
+            style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}
+          >
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#cbd5e1', marginBottom: '6px' }}>
+              <label htmlFor="admin-email" style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#cbd5e1', marginBottom: '6px' }}>
                 Admin Email
               </label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@example.com"
-                style={darkInputStyle}
-              />
+              <div style={{ position: 'relative' }}>
+                <Mail size={16} color="#7dd3fc" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
+                <input
+                  id="admin-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => { setEmail(e.target.value); setLoginFieldErrors((p) => ({ ...p, email: '' })); }}
+                  placeholder="Enter admin email"
+                  className="dark-field-input"
+                  style={{
+                    ...darkInputStyle,
+                    paddingLeft: '40px',
+                    borderColor: loginFieldErrors.email ? '#f87171' : 'rgba(125, 211, 252, 0.26)',
+                  }}
+                />
+              </div>
+              {loginFieldErrors.email && (
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ color: '#fca5a5', fontSize: '0.76rem', marginTop: '5px' }}>
+                  {loginFieldErrors.email}
+                </motion.div>
+              )}
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#cbd5e1', marginBottom: '6px' }}>
+              <label htmlFor="admin-password" style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#cbd5e1', marginBottom: '6px' }}>
                 Password
               </label>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                style={darkInputStyle}
-              />
+              <div style={{ position: 'relative' }}>
+                <Lock size={16} color="#7dd3fc" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
+                <input
+                  id="admin-password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => { setPassword(e.target.value); setLoginFieldErrors((p) => ({ ...p, password: '' })); }}
+                  placeholder="Enter password"
+                  className="dark-field-input"
+                  style={{
+                    ...darkInputStyle,
+                    paddingLeft: '40px',
+                    paddingRight: '42px',
+                    borderColor: loginFieldErrors.password ? '#f87171' : 'rgba(125, 211, 252, 0.26)',
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((s) => !s)}
+                  aria-label="Toggle password visibility"
+                  style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'transparent', border: 'none', color: '#94a3b8' }}
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+              {loginFieldErrors.password && (
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ color: '#fca5a5', fontSize: '0.76rem', marginTop: '5px' }}>
+                  {loginFieldErrors.password}
+                </motion.div>
+              )}
             </div>
 
-            <button type="submit" disabled={loggingIn} className="btn-primary" style={{ width: '100%', marginTop: '6px' }}>
+            <motion.button
+              type="submit"
+              disabled={loggingIn}
+              whileHover={{ y: -2, boxShadow: '0 16px 36px -6px rgba(56, 189, 248, 0.7)' }}
+              whileTap={{ scale: 0.985 }}
+              className="btn-primary"
+              style={{ width: '100%', marginTop: '6px', borderRadius: '14px' }}
+            >
               <Lock size={16} />
-              <span>{loggingIn ? 'Signing In...' : 'Sign In'}</span>
-            </button>
-          </form>
+              <span>{loggingIn ? 'Signing In...' : 'Sign In to Control Center'}</span>
+            </motion.button>
+          </motion.form>
 
-          <div style={{ marginTop: '20px', textAlign: 'center' }}>
-            <Link to="/" style={{ fontSize: '0.84rem', color: '#7dd3fc' }}>
+          <div style={{ marginTop: '22px', textAlign: 'center' }}>
+            <Link to="/" style={{ fontSize: '0.84rem', color: '#7dd3fc', fontWeight: 500 }}>
               ← Back to INTECH Website
             </Link>
           </div>
-        </div>
+        </motion.div>
       </div>
     );
   }
@@ -310,8 +518,8 @@ export default function AdminPage() {
       <aside className={`intech-admin-sidebar ${mobileMenuOpen ? 'open' : ''}`}>
         <div style={{ padding: '18px 16px', borderBottom: '1px solid rgba(56, 189, 248, 0.16)', display: 'flex', alignItems: 'center', gap: '10px' }}>
           <img
-            src="/assets/intech-hex-badge.jpeg"
-            alt="INTECH"
+            src={content.companyLogoUrl || '/assets/intech-hex-badge.jpeg'}
+            alt={content.companyName || 'INTECH'}
             style={{ width: '40px', height: '40px', borderRadius: '10px', objectFit: 'cover' }}
           />
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -581,7 +789,7 @@ export default function AdminPage() {
 
           {/* TAB 2: COMPLETE DYNAMIC TEXTS & FOOTER EDITOR (GROUPED BY WEBSITE TAB) */}
           {activeTab === 'pages' && (
-            <form onSubmit={handleSaveContent} style={{ background: '#ffffff', borderRadius: '20px', padding: '26px', border: '1px solid #e2e8f0' }}>
+            <form onSubmit={handleSaveContent} noValidate style={{ background: '#ffffff', borderRadius: '20px', padding: '26px', border: '1px solid #e2e8f0' }}>
               <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '18px' }}>
                 <div>
                   <h2 className="font-display" style={{ fontSize: '1.3rem', fontWeight: 800, color: '#0f172a' }}>
@@ -666,9 +874,9 @@ export default function AdminPage() {
                   style={{
                     padding: '12px 16px',
                     borderRadius: '12px',
-                    background: '#ecfdf5',
-                    border: '1px solid #a7f3d0',
-                    color: '#065f46',
+                    background: saveBanner.startsWith('error:') ? '#fef2f2' : '#ecfdf5',
+                    border: saveBanner.startsWith('error:') ? '1px solid #fecaca' : '1px solid #a7f3d0',
+                    color: saveBanner.startsWith('error:') ? '#991b1b' : '#065f46',
                     marginBottom: '20px',
                     display: 'flex',
                     alignItems: 'center',
@@ -677,8 +885,8 @@ export default function AdminPage() {
                     fontWeight: 600,
                   }}
                 >
-                  <CheckCircle2 size={18} />
-                  <span>{saveBanner}</span>
+                  {saveBanner.startsWith('error:') ? <AlertCircle size={18} /> : <CheckCircle2 size={18} />}
+                  <span>{saveBanner.replace(/^error:/, '')}</span>
                 </div>
               )}
 
@@ -762,6 +970,66 @@ export default function AdminPage() {
                   <div className="grid-2" style={{ gap: '14px', marginTop: '12px' }}>
                     <Field label="Dealership CTA Headline" value={formState.dealershipHeadline} onChange={(v) => setFormState({ ...formState, dealershipHeadline: v })} />
                     <Field label="Dealership CTA Description" multiline value={formState.dealershipDescription} onChange={(v) => setFormState({ ...formState, dealershipDescription: v })} />
+                    <Field label="Hero Card Location Label" value={formState.heroCardLocation} onChange={(v) => setFormState({ ...formState, heroCardLocation: v })} />
+                  </div>
+
+                  {/* Custom Hero Video & Poster Upload */}
+                  <div className="grid-2" style={{ gap: '14px', marginTop: '16px' }}>
+                    <MediaUploadField
+                      label="Custom Hero Video Upload (or URL)"
+                      value={formState.heroVideoUrl}
+                      defaultValue="/assets/hero-water-treatment.mp4"
+                      onChange={(v) => setFormState({ ...formState, heroVideoUrl: v })}
+                      accept="video/*"
+                      mediaType="video"
+                      folder="hero"
+                      aspectHint="MP4/WebM (max 80 MB)"
+                    />
+                    <MediaUploadField
+                      label="Hero Video Poster Image"
+                      value={formState.heroPosterUrl}
+                      defaultValue="/assets/water-droplet-hero.jpeg"
+                      onChange={(v) => setFormState({ ...formState, heroPosterUrl: v })}
+                      aspectHint="Shown while video loads"
+                    />
+                  </div>
+
+                  {/* Treatment Flow Section Images & Text */}
+                  <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid #e2e8f0' }}>
+                    <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#0f172a', marginBottom: '10px' }}>
+                      Interactive Treatment Flow Section (Home Page)
+                    </div>
+                    <div className="grid-2" style={{ gap: '12px', marginBottom: '12px' }}>
+                      <Field label="Section Badge" value={formState.flowSectionBadge} onChange={(v) => setFormState({ ...formState, flowSectionBadge: v })} />
+                      <Field label="Section Title" value={formState.flowSectionTitle} onChange={(v) => setFormState({ ...formState, flowSectionTitle: v })} />
+                    </div>
+                    <Field label="Section Subtitle" multiline value={formState.flowSectionSubtitle} onChange={(v) => setFormState({ ...formState, flowSectionSubtitle: v })} />
+                    <div className="grid-2" style={{ gap: '12px', marginTop: '12px' }}>
+                      <MediaUploadField
+                        label="Stage 1: RO & Membrane Image"
+                        value={formState.flowRoImageUrl}
+                        defaultValue="/assets/ro-plant.jpeg"
+                        onChange={(v) => setFormState({ ...formState, flowRoImageUrl: v })}
+                      />
+                      <MediaUploadField
+                        label="Stage 2: Boiler & Steam Image"
+                        value={formState.flowBoilerImageUrl}
+                        defaultValue="/assets/boiler-unit.jpeg"
+                        onChange={(v) => setFormState({ ...formState, flowBoilerImageUrl: v })}
+                      />
+                      <MediaUploadField
+                        label="Stage 3: Cooling Tower Image"
+                        value={formState.flowCoolingImageUrl}
+                        defaultValue="/assets/cooling-towers.jpeg"
+                        onChange={(v) => setFormState({ ...formState, flowCoolingImageUrl: v })}
+                      />
+                      <MediaUploadField
+                        label="Stage 4: ETP, STP & ZLD Image"
+                        value={formState.flowEtpImageUrl}
+                        defaultValue="/assets/etp-plant.jpeg"
+                        onChange={(v) => setFormState({ ...formState, flowEtpImageUrl: v })}
+                      />
+                    </div>
                   </div>
                 </EditorSection>
               )}
@@ -815,6 +1083,40 @@ export default function AdminPage() {
                       <Plus size={14} /> Add Service
                     </button>
                   </EditorSection>
+
+                  <EditorSection title="Services Page Facility Images & Coverage">
+                    <Field
+                      label="Coverage Section Headline"
+                      value={formState.servicesCoverageTitle}
+                      onChange={(v) => setFormState({ ...formState, servicesCoverageTitle: v })}
+                    />
+                    <div className="grid-2" style={{ gap: '12px', marginTop: '12px' }}>
+                      <MediaUploadField
+                        label="Chilling Plant Image"
+                        value={formState.serviceChillerImageUrl}
+                        defaultValue="/assets/chiller-plant.jpeg"
+                        onChange={(v) => setFormState({ ...formState, serviceChillerImageUrl: v })}
+                      />
+                      <MediaUploadField
+                        label="RO Plant Image"
+                        value={formState.serviceRoImageUrl}
+                        defaultValue="/assets/ro-plant.jpeg"
+                        onChange={(v) => setFormState({ ...formState, serviceRoImageUrl: v })}
+                      />
+                      <MediaUploadField
+                        label="Boiler System Image"
+                        value={formState.serviceBoilerImageUrl}
+                        defaultValue="/assets/boiler-unit.jpeg"
+                        onChange={(v) => setFormState({ ...formState, serviceBoilerImageUrl: v })}
+                      />
+                      <MediaUploadField
+                        label="Cooling Towers Image"
+                        value={formState.serviceCoolingImageUrl}
+                        defaultValue="/assets/cooling-towers.jpeg"
+                        onChange={(v) => setFormState({ ...formState, serviceCoolingImageUrl: v })}
+                      />
+                    </div>
+                  </EditorSection>
                 </div>
               )}
 
@@ -833,10 +1135,10 @@ export default function AdminPage() {
               {pageSectionTab === 'contact' && (
                 <EditorSection title="Contact Details, Phones, Email & Locations">
                   <div className="grid-3" style={{ gap: '14px' }}>
-                    <Field label="Contact Person" value={formState.contactPerson} onChange={(v) => setFormState({ ...formState, contactPerson: v })} />
-                    <Field label="Primary Phone" value={formState.phonePrimary} onChange={(v) => setFormState({ ...formState, phonePrimary: v })} />
-                    <Field label="Secondary Phone" value={formState.phoneSecondary} onChange={(v) => setFormState({ ...formState, phoneSecondary: v })} />
-                    <Field label="Email Address" value={formState.email} onChange={(v) => setFormState({ ...formState, email: v })} />
+                    <Field label="Contact Person *" value={formState.contactPerson} error={contentErrors.contactPerson} onChange={(v) => setFormState({ ...formState, contactPerson: v })} />
+                    <Field label="Primary Phone *" value={formState.phonePrimary} error={contentErrors.phonePrimary} onChange={(v) => setFormState({ ...formState, phonePrimary: v })} />
+                    <Field label="Secondary Phone" value={formState.phoneSecondary} error={contentErrors.phoneSecondary} onChange={(v) => setFormState({ ...formState, phoneSecondary: v })} />
+                    <Field label="Email Address *" value={formState.email} error={contentErrors.email} onChange={(v) => setFormState({ ...formState, email: v })} />
                     <Field label="24×7 Support Label" value={formState.availability} onChange={(v) => setFormState({ ...formState, availability: v })} />
                     <Field label="Contact Page Title" value={formState.contactPageTitle} onChange={(v) => setFormState({ ...formState, contactPageTitle: v })} />
                   </div>
@@ -855,13 +1157,62 @@ export default function AdminPage() {
                       <Field label="Factory Address Line 3" value={formState.factoryAddressLine3} onChange={(v) => setFormState({ ...formState, factoryAddressLine3: v })} />
                     </div>
                   </div>
+                  <div style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid #e2e8f0' }}>
+                    <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#0f172a', marginBottom: '10px' }}>
+                      Google Maps Industry Pin (Contact Page)
+                    </div>
+                    <div className="grid-2" style={{ gap: '14px' }}>
+                      <Field
+                        label="Map Card Title"
+                        value={formState.mapLocationName}
+                        onChange={(v) => setFormState({ ...formState, mapLocationName: v })}
+                      />
+                      <Field
+                        label="Custom Google Maps Navigate URL (Optional)"
+                        value={formState.mapDirectionsUrl}
+                        onChange={(v) => setFormState({ ...formState, mapDirectionsUrl: v })}
+                      />
+                    </div>
+                    <Field
+                      label="Industry Location / Map Search Query (Used to Pin Google Map)"
+                      value={formState.mapQuery}
+                      onChange={(v) => setFormState({ ...formState, mapQuery: v })}
+                    />
+                  </div>
                 </EditorSection>
               )}
 
               {pageSectionTab === 'brand-footer' && (
-                <EditorSection title="Brand Header & Footer Details">
+                <EditorSection title="Brand Logo, Seals, Header & Footer Details">
+                  <div className="grid-3" style={{ gap: '14px', marginBottom: '16px' }}>
+                    <MediaUploadField
+                      label="Company Logo (Navbar & Footer)"
+                      value={formState.companyLogoUrl}
+                      defaultValue="/assets/intech-hex-badge.jpeg"
+                      onChange={(v) => setFormState({ ...formState, companyLogoUrl: v })}
+                      folder="brand"
+                      aspectHint="Square PNG/JPEG"
+                      error={contentErrors.companyLogoUrl}
+                    />
+                    <MediaUploadField
+                      label="Quality Seal Badge"
+                      value={formState.qualitySealUrl}
+                      defaultValue="/assets/quality-seal.jpeg"
+                      onChange={(v) => setFormState({ ...formState, qualitySealUrl: v })}
+                      folder="brand"
+                      aspectHint="Circular / Square"
+                    />
+                    <MediaUploadField
+                      label="About Page Droplet Logo"
+                      value={formState.aboutLogoUrl}
+                      defaultValue="/assets/intech-droplet.png"
+                      onChange={(v) => setFormState({ ...formState, aboutLogoUrl: v })}
+                      folder="brand"
+                      aspectHint="Transparent PNG"
+                    />
+                  </div>
                   <div className="grid-3" style={{ gap: '14px' }}>
-                    <Field label="Company Name" value={formState.companyName} onChange={(v) => setFormState({ ...formState, companyName: v })} />
+                    <Field label="Company Name *" value={formState.companyName} error={contentErrors.companyName} onChange={(v) => setFormState({ ...formState, companyName: v })} />
                     <Field label="Navbar Subtitle" value={formState.navSubtitle} onChange={(v) => setFormState({ ...formState, navSubtitle: v })} />
                     <Field label="Established Year" value={formState.established} onChange={(v) => setFormState({ ...formState, established: v })} />
                   </div>
@@ -1093,7 +1444,7 @@ function EditorSection({ title, children }) {
   );
 }
 
-function Field({ label, value, onChange, multiline = false, rows = 4 }) {
+function Field({ label, value, onChange, multiline = false, rows = 4, error = '' }) {
   return (
     <div style={{ marginBottom: '12px' }}>
       <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
@@ -1104,15 +1455,21 @@ function Field({ label, value, onChange, multiline = false, rows = 4 }) {
           rows={rows}
           value={value || ''}
           onChange={(e) => onChange(e.target.value)}
-          style={{ ...lightInputStyle, resize: 'vertical', minHeight: '96px' }}
+          style={{ ...lightInputStyle, resize: 'vertical', minHeight: '96px', borderColor: error ? '#ef4444' : '#cbd5e1' }}
         />
       ) : (
         <input
           type="text"
           value={value || ''}
           onChange={(e) => onChange(e.target.value)}
-          style={lightInputStyle}
+          style={{ ...lightInputStyle, borderColor: error ? '#ef4444' : '#cbd5e1' }}
         />
+      )}
+      {error && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#dc2626', fontSize: '0.76rem', fontWeight: 600, marginTop: '4px' }}>
+          <AlertCircle size={12} />
+          <span>{error}</span>
+        </div>
       )}
     </div>
   );

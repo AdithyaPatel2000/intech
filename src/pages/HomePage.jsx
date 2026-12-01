@@ -52,7 +52,7 @@ export default function HomePage() {
           muted
           playsInline
           preload="auto"
-          poster="/assets/water-droplet-hero.jpeg"
+          poster={content.heroPosterUrl || '/assets/water-droplet-hero.jpeg'}
           aria-hidden="true"
           style={{
             position: 'absolute',
@@ -185,9 +185,11 @@ export default function HomePage() {
                 transition={{ duration: 0.7, delay: 0.4 }}
                 className="grid-mobile-2"
               >
-                {STATS.map((stat) => (
-                  <div
+                {(content.stats || STATS).map((stat) => (
+                  <motion.div
                     key={stat.label}
+                    whileHover={{ y: -3, borderColor: 'rgba(56, 189, 248, 0.5)' }}
+                    transition={{ duration: 0.2 }}
                     className="glass-dark"
                     style={{
                       padding: '14px 16px',
@@ -199,7 +201,7 @@ export default function HomePage() {
                     </div>
                     <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#ffffff' }}>{stat.label}</div>
                     <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>{stat.sub}</div>
-                  </div>
+                  </motion.div>
                 ))}
               </motion.div>
             </div>
@@ -232,8 +234,8 @@ export default function HomePage() {
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                   <img
-                    src="/assets/intech-hex-badge.jpeg"
-                    alt="INTECH Chemicals Since 2005"
+                    src={content.companyLogoUrl || '/assets/intech-hex-badge.jpeg'}
+                    alt={content.companyName || 'INTECH Chemicals Since 2005'}
                     style={{
                       width: '48px',
                       height: '48px',
@@ -244,15 +246,15 @@ export default function HomePage() {
                   />
                   <div>
                     <div className="font-display" style={{ fontSize: '1.1rem', fontWeight: 800, color: '#ffffff' }}>
-                      INTECH CHEMICALS
+                      {content.companyName || 'INTECH CHEMICALS'}
                     </div>
                     <div style={{ fontSize: '0.78rem', color: '#7dd3fc', fontWeight: 600 }}>
-                      IDA Jeedimetla, Hyderabad • Since 2005
+                      {content.heroCardLocation || 'IDA Jeedimetla, Hyderabad • Since 2005'}
                     </div>
                   </div>
                 </div>
                 <img
-                  src="/assets/quality-seal.jpeg"
+                  src={content.qualitySealUrl || '/assets/quality-seal.jpeg'}
                   alt="Confidence Commitment Responsibility"
                   style={{
                     width: '46px',
@@ -357,8 +359,43 @@ export default function HomePage() {
       <TreatmentFlowSection />
 
       {/* 3. 9 CHEMICAL DIVISIONS SHOWCASE */}
-      <section className="mobile-section" style={{ padding: '92px 0', background: '#ffffff' }}>
-        <div className="container">
+      <section
+        className="mobile-section"
+        style={{
+          padding: '92px 0',
+          position: 'relative',
+          overflow: 'hidden',
+          background: 'linear-gradient(180deg, #edf6fc 0%, #e3f0fb 52%, #f1f7fd 100%)',
+        }}
+      >
+        {/* Subtle ambient orbs so frosted glass cards blur real depth */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            top: '8%',
+            left: '-6%',
+            width: '420px',
+            height: '420px',
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, rgba(56, 189, 248, 0) 70%)',
+            pointerEvents: 'none',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            bottom: '4%',
+            right: '-6%',
+            width: '460px',
+            height: '460px',
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(6, 182, 212, 0.22) 0%, rgba(6, 182, 212, 0) 70%)',
+            pointerEvents: 'none',
+          }}
+        />
+        <div className="container" style={{ position: 'relative', zIndex: 1 }}>
           <div
             style={{
               display: 'flex',
@@ -400,17 +437,23 @@ export default function HomePage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-60px' }}
                 transition={{ duration: 0.45, delay: (idx % 3) * 0.08 }}
-                whileHover={{ y: -6 }}
+                whileHover={{
+                  y: -6,
+                  boxShadow: '0 24px 48px -12px rgba(2, 132, 199, 0.24), inset 0 1px 0 rgba(255, 255, 255, 1)',
+                }}
                 style={{
-                  borderRadius: '20px',
+                  borderRadius: '22px',
                   padding: '26px',
-                  background: '#f8fafc',
-                  border: '1px solid rgba(148, 163, 184, 0.22)',
-                  boxShadow: '0 8px 24px -10px rgba(15, 23, 42, 0.06)',
+                  background: 'linear-gradient(145deg, rgba(255, 255, 255, 0.74) 0%, rgba(236, 247, 255, 0.44) 100%)',
+                  backdropFilter: 'blur(18px) saturate(165%)',
+                  WebkitBackdropFilter: 'blur(18px) saturate(165%)',
+                  border: '1px solid rgba(255, 255, 255, 0.88)',
+                  boxShadow:
+                    '0 16px 38px -14px rgba(2, 132, 199, 0.16), 0 4px 14px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  transition: 'box-shadow 0.3s ease',
+                  transition: 'box-shadow 0.3s ease, border-color 0.3s ease',
                 }}
               >
                 <div>
@@ -511,7 +554,7 @@ export default function HomePage() {
       </section>
 
       {/* 5. QUALITY POLICY & DEALERSHIP CTA */}
-      <section className="mobile-section" style={{ padding: '88px 0', background: '#f4f8fc' }}>
+      <section className="mobile-section glass-page-bg" style={{ padding: '88px 0' }}>
         <div className="container">
           <div className="grid-2" style={{ gap: '32px', alignItems: 'stretch' }}>
             {/* Quality Policy Card */}
@@ -520,12 +563,10 @@ export default function HomePage() {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.55 }}
+              className="glass-card"
               style={{
-                background: '#ffffff',
                 borderRadius: '24px',
                 padding: '34px',
-                border: '1px solid rgba(2, 132, 199, 0.14)',
-                boxShadow: 'var(--shadow-card)',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
@@ -540,7 +581,7 @@ export default function HomePage() {
                     </h3>
                   </div>
                   <img
-                    src="/assets/quality-seal.jpeg"
+                    src={content.qualitySealUrl || '/assets/quality-seal.jpeg'}
                     alt="Confidence Commitment Responsibility Seal"
                     style={{ width: '64px', height: '64px', borderRadius: '50%', objectFit: 'cover' }}
                   />
@@ -561,7 +602,7 @@ export default function HomePage() {
               </div>
 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-                {COMPANY_INFO.values.map((val) => (
+                {(content.values || COMPANY_INFO.values).map((val) => (
                   <span
                     key={val}
                     style={{

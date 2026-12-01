@@ -7,34 +7,31 @@ export default function AboutPage() {
   const { content } = useSiteContent();
   const paragraphs = [content.aboutPara1, content.aboutPara2, content.aboutPara3, content.aboutPara4].filter(Boolean);
   return (
-    <div style={{ paddingTop: '96px', paddingBottom: '88px', background: '#f4f8fc', minHeight: '100vh' }}>
+    <div className="glass-page-bg" style={{ paddingTop: '96px', paddingBottom: '88px', minHeight: '100vh' }}>
       <div className="container">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="mobile-card-pad"
+          className="glass-card mobile-card-pad"
           style={{
-            background: '#ffffff',
             borderRadius: '24px',
             padding: '42px',
-            border: '1px solid rgba(2, 132, 199, 0.14)',
-            boxShadow: 'var(--shadow-card)',
             marginBottom: '32px',
           }}
         >
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '28px', alignItems: 'center', marginBottom: '28px' }}>
             <img
-              src="/assets/intech-droplet.png"
-              alt="INTECH Droplet"
+              src={content.aboutLogoUrl || '/assets/intech-droplet.png'}
+              alt={content.companyName || 'INTECH Droplet'}
               style={{ width: '88px', height: '88px', objectFit: 'contain' }}
             />
             <div>
               <div style={{ color: '#0284c7', fontSize: '0.82rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '6px' }}>
-                Company Profile • Since {COMPANY_INFO.established}
+                Company Profile • Since {content.established}
               </div>
               <h1 className="font-display" style={{ fontSize: 'clamp(1.85rem, 3vw, 2.5rem)', fontWeight: 800, color: '#0f172a' }}>
-                About {COMPANY_INFO.name}
+                About {content.companyName}
               </h1>
             </div>
           </div>
@@ -52,7 +49,7 @@ export default function AboutPage() {
                 Our Customer Assurance
               </h2>
               <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px', color: '#334155', fontSize: '0.92rem' }}>
-                {COMPANY_INFO.guarantees.map((g) => (
+                {(content.guarantees || COMPANY_INFO.guarantees).map((g) => (
                   <li key={g} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
                     <ShieldCheck size={16} color="#0284c7" style={{ flexShrink: 0, marginTop: '3px' }} />
                     <span>{g}</span>
@@ -69,7 +66,7 @@ export default function AboutPage() {
                 Our young, energetic, and experienced team operates across:
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                {COMPANY_INFO.departments.map((dept) => (
+                {(content.departments || COMPANY_INFO.departments).map((dept) => (
                   <span
                     key={dept}
                     style={{
@@ -92,12 +89,10 @@ export default function AboutPage() {
 
         <div className="grid-2" style={{ gap: '28px' }}>
           <div
+            className="glass-card mobile-card-pad"
             style={{
-              background: '#ffffff',
               borderRadius: '22px',
               padding: '32px',
-              border: '1px solid rgba(148, 163, 184, 0.2)',
-              boxShadow: 'var(--shadow-card)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
@@ -110,9 +105,9 @@ export default function AboutPage() {
               “{content.qualityPolicy}”
             </p>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-              <img src="/assets/quality-seal.jpeg" alt="Quality Seal" style={{ width: '76px', height: '76px', borderRadius: '50%' }} />
+              <img src={content.qualitySealUrl || '/assets/quality-seal.jpeg'} alt="Quality Seal" style={{ width: '76px', height: '76px', borderRadius: '50%', objectFit: 'cover' }} />
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                {COMPANY_INFO.values.map((v) => (
+                {(content.values || COMPANY_INFO.values).map((v) => (
                   <span
                     key={v}
                     style={{
@@ -136,12 +131,10 @@ export default function AboutPage() {
           </div>
 
           <div
+            className="glass-card mobile-card-pad"
             style={{
-              background: '#ffffff',
               borderRadius: '22px',
               padding: '32px',
-              border: '1px solid rgba(148, 163, 184, 0.2)',
-              boxShadow: 'var(--shadow-card)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
@@ -152,11 +145,11 @@ export default function AboutPage() {
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', color: '#475569', fontSize: '0.95rem', lineHeight: 1.65 }}>
               <div>
-                <strong style={{ color: '#0f172a', display: 'block' }}>{COMPANY_INFO.officeAddress.title}</strong>
+                <strong style={{ color: '#0f172a', display: 'block' }}>{content.officeTitle || COMPANY_INFO.officeAddress.title}</strong>
                 {content.officeAddressLine1} {content.officeAddressLine2} {content.officeAddressLine3}
               </div>
               <div>
-                <strong style={{ color: '#0f172a', display: 'block' }}>{COMPANY_INFO.factoryAddress.title}</strong>
+                <strong style={{ color: '#0f172a', display: 'block' }}>{content.factoryTitle || COMPANY_INFO.factoryAddress.title}</strong>
                 {content.factoryAddressLine1} {content.factoryAddressLine2} {content.factoryAddressLine3}
               </div>
             </div>

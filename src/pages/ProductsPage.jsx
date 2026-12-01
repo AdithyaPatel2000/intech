@@ -38,7 +38,7 @@ export default function ProductsPage() {
   const activeCategoryObj = PRODUCT_CATEGORIES.find((c) => c.id === selectedCategory);
 
   return (
-    <div style={{ paddingTop: '96px', paddingBottom: '88px', background: '#f4f8fc', minHeight: '100vh' }}>
+    <div className="glass-page-bg" style={{ paddingTop: '96px', paddingBottom: '88px', minHeight: '100vh' }}>
       <div className="container">
         {/* Header */}
         <motion.div
@@ -158,13 +158,12 @@ export default function ProductsPage() {
                   initial={{ opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
+                  whileHover={{ y: -5 }}
                   transition={{ duration: 0.28 }}
+                  className="glass-card"
                   style={{
-                    background: '#ffffff',
-                    borderRadius: '20px',
+                    borderRadius: '22px',
                     padding: '24px',
-                    border: '1px solid rgba(148, 163, 184, 0.2)',
-                    boxShadow: '0 8px 24px -10px rgba(15, 23, 42, 0.06)',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between',

@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Plus, Edit3, Trash2, Search, CheckCircle2, X, Save, RefreshCw } from 'lucide-react';
+import { Plus, Edit3, Trash2, Search, CheckCircle2, X, Save, RefreshCw, AlertCircle } from 'lucide-react';
 import { PRODUCT_CATEGORIES } from '../../data/productsData';
 import { saveProductItem, deleteProductItem } from '../../firebase/productsService';
 import { useSiteContent } from '../../context/SiteContentContext';
+import { validateProductForm } from '../../utils/validation';
 
 const EMPTY_FORM = {
   id: '',
@@ -18,6 +19,7 @@ export default function AdminProductsTab() {
   const [search, setSearch] = useState('');
   const [catFilter, setCatFilter] = useState('all');
   const [editing, setEditing] = useState(null);
+  const [formErrors, setFormErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
 
@@ -34,6 +36,12 @@ export default function AdminProductsTab() {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    const errs = validateProductForm(editing);
+    if (Object.keys(errs).length > 0) {
+      setFormErrors(errs);
+      return;
+    }
+    setFormErrors({});
     setSaving(true);
     setNotice('');
     try {
@@ -178,6 +186,7 @@ export default function AdminProductsTab() {
       {editing && (
         <form
           onSubmit={handleSave}
+          noValidate
           style={{
             padding: '20px',
             borderRadius: '16px',
@@ -190,7 +199,7 @@ export default function AdminProductsTab() {
             <h3 className="font-display" style={{ fontSize: '1.08rem', fontWeight: 700, color: '#0369a1' }}>
               {editing.id ? `Edit ${editing.code}` : 'Add New Product'}
             </h3>
-            <button type="button" onClick={() => setEditing(null)} style={{ background: 'transparent', border: 'none', color: '#64748b' }}>
+            <button type="button" onClick={() => { setEditing(null); setFormErrors({}); }} style={{ background: 'transparent', border: 'none', color: '#64748b' }}>
               <X size={18} />
             </button>
           </div>
@@ -198,12 +207,12 @@ export default function AdminProductsTab() {
             <div>
               <label style={lbl}>Product Code *</label>
               <input
-                required
                 value={editing.code}
-                onChange={(e) => setEditing({ ...editing, code: e.target.value })}
+                onChange={(e) => { setEditing({ ...editing, code: e.target.value }); setFormErrors((p) => ({ ...p, code: '' })); }}
                 placeholder="e.g., INTECH BC-411"
-                style={inp}
+                style={{ ...inp, borderColor: formErrors.code ? '#ef4444' : '#cbd5e1' }}
               />
+              {formErrors.code && <ErrText text={formErrors.code} />}
             </div>
             <div>
               <label style={lbl}>Category *</label>
@@ -222,33 +231,33 @@ export default function AdminProductsTab() {
             <div>
               <label style={lbl}>Sub-Category / Type *</label>
               <input
-                required
                 value={editing.subCategory}
-                onChange={(e) => setEditing({ ...editing, subCategory: e.target.value })}
+                onChange={(e) => { setEditing({ ...editing, subCategory: e.target.value }); setFormErrors((p) => ({ ...p, subCategory: '' })); }}
                 placeholder="e.g., Antiscalants"
-                style={inp}
+                style={{ ...inp, borderColor: formErrors.subCategory ? '#ef4444' : '#cbd5e1' }}
               />
+              {formErrors.subCategory && <ErrText text={formErrors.subCategory} />}
             </div>
             <div>
               <label style={lbl}>Application *</label>
               <input
-                required
                 value={editing.application}
-                onChange={(e) => setEditing({ ...editing, application: e.target.value })}
+                onChange={(e) => { setEditing({ ...editing, application: e.target.value }); setFormErrors((p) => ({ ...p, application: '' })); }}
                 placeholder="e.g., Raw / Bore Feed Water"
-                style={inp}
+                style={{ ...inp, borderColor: formErrors.application ? '#ef4444' : '#cbd5e1' }}
               />
+              {formErrors.application && <ErrText text={formErrors.application} />}
             </div>
           </div>
           <div style={{ marginTop: '12px' }}>
             <label style={lbl}>Description *</label>
             <textarea
-              required
               rows={3}
               value={editing.summary}
-              onChange={(e) => setEditing({ ...editing, summary: e.target.value })}
-              style={{ ...inp, resize: 'vertical' }}
+              onChange={(e) => { setEditing({ ...editing, summary: e.target.value }); setFormErrors((p) => ({ ...p, summary: '' })); }}
+              style={{ ...inp, resize: 'vertical', borderColor: formErrors.summary ? '#ef4444' : '#cbd5e1' }}
             />
+            {formErrors.summary && <ErrText text={formErrors.summary} />}
           </div>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '14px' }}>
             <button
@@ -323,6 +332,15 @@ export default function AdminProductsTab() {
           );
         })}
       </div>
+    </div>
+  );
+}
+
+function ErrText({ text }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#dc2626', fontSize: '0.76rem', fontWeight: 600, marginTop: '4px' }}>
+      <AlertCircle size={12} />
+      <span>{text}</span>
     </div>
   );
 }

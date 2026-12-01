@@ -70,8 +70,8 @@ export default function Navbar() {
           }}
         >
           <img
-            src="/assets/intech-hex-badge.jpeg"
-            alt="INTECH Chemicals Badge"
+            src={content.companyLogoUrl || '/assets/intech-hex-badge.jpeg'}
+            alt={content.companyName || 'INTECH Chemicals Badge'}
             className="nav-logo-img"
             style={{
               width: '40px',

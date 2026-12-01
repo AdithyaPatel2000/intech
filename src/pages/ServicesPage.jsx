@@ -7,7 +7,7 @@ export default function ServicesPage() {
   const { content } = useSiteContent();
   const servicesList = content.services || [];
   return (
-    <div style={{ paddingTop: '96px', paddingBottom: '88px', background: '#f4f8fc', minHeight: '100vh' }}>
+    <div className="glass-page-bg" style={{ paddingTop: '96px', paddingBottom: '88px', minHeight: '100vh' }}>
       <div className="container">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -40,13 +40,12 @@ export default function ServicesPage() {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
+              whileHover={{ y: -5 }}
               transition={{ duration: 0.45, delay: (idx % 3) * 0.08 }}
+              className="glass-card"
               style={{
-                background: '#ffffff',
-                borderRadius: '20px',
+                borderRadius: '22px',
                 padding: '28px',
-                border: '1px solid rgba(148, 163, 184, 0.2)',
-                boxShadow: 'var(--shadow-card)',
               }}
             >
               <div
@@ -74,11 +73,10 @@ export default function ServicesPage() {
 
         {/* Plant Equipment & Field Coverage */}
         <div
+          className="glass-card mobile-card-pad"
           style={{
-            background: '#ffffff',
             borderRadius: '24px',
             padding: '34px',
-            border: '1px solid rgba(2, 132, 199, 0.14)',
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
             gap: '32px',
@@ -91,15 +89,15 @@ export default function ServicesPage() {
               <span>24 × 7 × 365 DAYS TECHNICAL AVAILABILITY</span>
             </div>
             <h2 className="font-display" style={{ fontSize: '1.65rem', fontWeight: 800, color: '#0f172a', marginBottom: '14px' }}>
-              Single-Source Partner for Water &amp; Wastewater Systems
+              {content.servicesCoverageTitle || 'Single-Source Partner for Water & Wastewater Systems'}
             </h2>
             <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '24px', color: '#334155', fontSize: '0.95rem' }}>
-              {[
+              {(content.servicesCoverageItems || [
                 'Chemical feed & control equipment servicing',
                 'Pretreatment plants: Softeners, RO systems & chemical flushing',
                 'Swimming pool & recreational water treatment',
                 'ETP / STP biological & chemical optimization',
-              ].map((item) => (
+              ]).map((item) => (
                 <li key={item} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <CheckCircle2 size={16} color="#0284c7" />
                   <span>{item}</span>
@@ -113,10 +111,10 @@ export default function ServicesPage() {
           </div>
 
           <div className="grid-2" style={{ gap: '14px' }}>
-            <img src="/assets/chiller-plant.jpeg" alt="Chilling Plant" style={{ width: '100%', height: '160px', objectFit: 'cover', borderRadius: '14px' }} />
-            <img src="/assets/ro-plant.jpeg" alt="RO Plant" style={{ width: '100%', height: '160px', objectFit: 'cover', borderRadius: '14px' }} />
-            <img src="/assets/boiler-unit.jpeg" alt="Boiler System" style={{ width: '100%', height: '160px', objectFit: 'cover', borderRadius: '14px' }} />
-            <img src="/assets/cooling-towers.jpeg" alt="Cooling Towers" style={{ width: '100%', height: '160px', objectFit: 'cover', borderRadius: '14px' }} />
+            <img src={content.serviceChillerImageUrl || '/assets/chiller-plant.jpeg'} alt="Chilling Plant" style={{ width: '100%', height: '160px', objectFit: 'cover', borderRadius: '14px' }} />
+            <img src={content.serviceRoImageUrl || '/assets/ro-plant.jpeg'} alt="RO Plant" style={{ width: '100%', height: '160px', objectFit: 'cover', borderRadius: '14px' }} />
+            <img src={content.serviceBoilerImageUrl || '/assets/boiler-unit.jpeg'} alt="Boiler System" style={{ width: '100%', height: '160px', objectFit: 'cover', borderRadius: '14px' }} />
+            <img src={content.serviceCoolingImageUrl || '/assets/cooling-towers.jpeg'} alt="Cooling Towers" style={{ width: '100%', height: '160px', objectFit: 'cover', borderRadius: '14px' }} />
           </div>
         </div>
       </div>

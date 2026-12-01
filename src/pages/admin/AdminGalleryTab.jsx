@@ -12,8 +12,10 @@ import {
   RefreshCw,
   Play,
   Image as ImageIcon,
+  AlertCircle,
 } from 'lucide-react';
 import { GALLERY_CATEGORIES } from '../../data/galleryDefaults';
+import { validateGalleryForm } from '../../utils/validation';
 import {
   fetchGalleryItems,
   saveGalleryItem,
@@ -39,6 +41,7 @@ export default function AdminGalleryTab() {
   const [items, setItems] = useState([]);
   const [filter, setFilter] = useState('all'); // 'all' | 'photo' | 'video'
   const [editing, setEditing] = useState(null);
+  const [formErrors, setFormErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [uploadPct, setUploadPct] = useState(0);
   const [notice, setNotice] = useState('');
@@ -57,6 +60,20 @@ export default function AdminGalleryTab() {
 
   const handleFileUpload = async (file, mediaType) => {
     if (!file) return;
+    if (mediaType === 'photo' && !file.type.startsWith('image/')) {
+      setNotice('Please select a valid image file (PNG, JPEG, WebP).');
+      return;
+    }
+    if (mediaType === 'video' && !file.type.startsWith('video/')) {
+      setNotice('Please select a valid video file (MP4, WebM, MOV).');
+      return;
+    }
+    const maxBytes = mediaType === 'video' ? 80 * 1024 * 1024 : 10 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      setNotice(`File is too large. Max size is ${mediaType === 'video' ? '80 MB' : '10 MB'}.`);
+      return;
+    }
+
     setSaving(true);
     setUploadPct(5);
     setNotice('');
@@ -71,6 +88,7 @@ export default function AdminGalleryTab() {
         url: downloadUrl,
         duration: mediaType === 'video' ? '0:08' : '',
       });
+      setFormErrors({});
       setNotice(`${mediaType === 'photo' ? 'Photo' : 'Video'} uploaded to Firebase Storage! Complete the details and click Save.`);
     } catch (err) {
       setNotice(`Upload notice: ${err.message}. You can also paste any media URL below.`);
@@ -82,6 +100,12 @@ export default function AdminGalleryTab() {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    const errs = validateGalleryForm(editing);
+    if (Object.keys(errs).length > 0) {
+      setFormErrors(errs);
+      return;
+    }
+    setFormErrors({});
     setSaving(true);
     setNotice('');
     try {
@@ -282,6 +306,7 @@ export default function AdminGalleryTab() {
       {editing && (
         <form
           onSubmit={handleSave}
+          noValidate
           style={{
             padding: '20px',
             borderRadius: '16px',
@@ -294,7 +319,7 @@ export default function AdminGalleryTab() {
             <h3 className="font-display" style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0369a1' }}>
               {editing.id ? `Edit: ${editing.title}` : 'Save Uploaded Media Item'}
             </h3>
-            <button type="button" onClick={() => setEditing(null)} style={{ background: 'transparent', border: 'none', color: '#64748b' }}>
+            <button type="button" onClick={() => { setEditing(null); setFormErrors({}); }} style={{ background: 'transparent', border: 'none', color: '#64748b' }}>
               <X size={18} />
             </button>
           </div>
@@ -302,7 +327,16 @@ export default function AdminGalleryTab() {
           <div className="grid-2" style={{ gap: '12px' }}>
             <div>
               <label style={lbl}>Title *</label>
-              <input required value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} style={inp} />
+              <input
+                value={editing.title}
+                onChange={(e) => { setEditing({ ...editing, title: e.target.value }); setFormErrors((p) => ({ ...p, title: '' })); }}
+                style={{ ...inp, borderColor: formErrors.title ? '#ef4444' : '#cbd5e1' }}
+              />
+              {formErrors.title && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#dc2626', fontSize: '0.76rem', fontWeight: 600, marginTop: '4px' }}>
+                  <AlertCircle size={12} /><span>{formErrors.title}</span>
+                </div>
+              )}
             </div>
             <div>
               <label style={lbl}>Category</label>
@@ -331,7 +365,16 @@ export default function AdminGalleryTab() {
 
           <div style={{ marginTop: '12px' }}>
             <label style={lbl}>Media URL *</label>
-            <input required value={editing.url} onChange={(e) => setEditing({ ...editing, url: e.target.value })} style={inp} />
+            <input
+              value={editing.url}
+              onChange={(e) => { setEditing({ ...editing, url: e.target.value }); setFormErrors((p) => ({ ...p, url: '' })); }}
+              style={{ ...inp, borderColor: formErrors.url ? '#ef4444' : '#cbd5e1' }}
+            />
+            {formErrors.url && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#dc2626', fontSize: '0.76rem', fontWeight: 600, marginTop: '4px' }}>
+                <AlertCircle size={12} /><span>{formErrors.url}</span>
+              </div>
+            )}
           </div>
 
           <div style={{ marginTop: '12px' }}>

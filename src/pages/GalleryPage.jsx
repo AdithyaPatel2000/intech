@@ -26,7 +26,7 @@ export default function GalleryPage() {
   }, [items, typeFilter, categoryFilter]);
 
   return (
-    <div style={{ paddingTop: '96px', paddingBottom: '88px', background: '#f4f8fc', minHeight: '100vh' }}>
+    <div className="glass-page-bg" style={{ paddingTop: '96px', paddingBottom: '88px', minHeight: '100vh' }}>
       <div className="container">
         {/* Header */}
         <motion.div
@@ -306,6 +306,8 @@ export default function GalleryPage() {
                   <div style={{ fontSize: '0.78rem', color: '#7dd3fc' }}>{lightboxItem.category}</div>
                 </div>
                 <button
+                  type="button"
+                  aria-label="Close lightbox"
                   onClick={() => setLightboxItem(null)}
                   style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: '#ffffff', width: '34px', height: '34px', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
                 >
