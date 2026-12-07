@@ -275,11 +275,21 @@ export default function ContactPage() {
               <motion.button
                 type="submit"
                 disabled={submitting}
+                whileHover={{ y: -2, boxShadow: '0 18px 38px -6px rgba(2, 132, 199, 0.75)' }}
                 whileTap={{ scale: 0.985 }}
                 className="btn-primary"
-                style={{ justifyContent: 'center' }}
+                style={{
+                  justifyContent: 'center',
+                  minHeight: '54px',
+                  fontSize: '1.04rem',
+                  fontWeight: 800,
+                  letterSpacing: '0.02em',
+                  borderRadius: '14px',
+                  background: 'linear-gradient(135deg, #0369a1 0%, #0284c7 48%, #06b6d4 100%)',
+                  boxShadow: '0 14px 32px -6px rgba(2, 132, 199, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
+                }}
               >
-                <Send size={16} />
+                <Send size={18} strokeWidth={2.4} />
                 <span>{submitting ? 'Submitting...' : 'Submit Enquiry'}</span>
               </motion.button>
             </form>
@@ -603,10 +613,11 @@ export default function ContactPage() {
                       </div>
                       <div style={{ minWidth: 0 }}>
                         <div
-                          className="font-display"
+                          className="font-brand"
                           style={{
-                            fontSize: '0.96rem',
-                            fontWeight: 800,
+                            fontSize: '1.05rem',
+                            fontWeight: 400,
+                            letterSpacing: '0.03em',
                             color: '#0f172a',
                             lineHeight: 1.25,
                             whiteSpace: 'nowrap',

@@ -14,6 +14,7 @@ import {
   MessageSquareText,
 } from 'lucide-react';
 import { useSiteContent } from '../context/SiteContentContext';
+import BrandWordmark from './BrandWordmark';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home', icon: Home },
@@ -91,18 +92,13 @@ export default function Navbar() {
             }}
           />
           <div style={{ minWidth: 0 }}>
-            <div
-              className="font-brand nav-brand-title"
-              style={{
-                fontSize: '1.16rem',
-                fontWeight: 400,
-                letterSpacing: '0.03em',
-                color: solidHeader ? '#0284c7' : '#ffffff',
-                lineHeight: 1.12,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {content.companyName}
+            <div style={{ lineHeight: 1, marginBottom: '3px' }}>
+              <BrandWordmark
+                name={content.companyName}
+                color={solidHeader ? '#0284c7' : '#ffffff'}
+                height={18}
+                className="nav-brand-wordmark"
+              />
             </div>
             <div
               className="nav-brand-sub"
@@ -315,7 +311,7 @@ export default function Navbar() {
           .mobile-toggle { display: inline-flex !important; }
         }
         @media (max-width: 420px) {
-          .nav-brand-title { font-size: 0.94rem !important; }
+          .nav-brand-wordmark { height: 14px !important; }
           .nav-brand-sub { font-size: 0.6rem !important; }
           .nav-logo-img { width: 36px !important; height: 36px !important; }
         }

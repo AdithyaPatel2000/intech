@@ -350,7 +350,8 @@ export default function AdminPage() {
               />
               <div>
                 <div className="font-display" style={{ fontSize: '1.2rem', fontWeight: 800 }}>
-                  INTECH <span style={{ color: '#38bdf8' }}>ADMIN</span>
+                  <span className="font-brand" style={{ fontWeight: 400, letterSpacing: '0.03em' }}>INTECH</span>{' '}
+                  <span style={{ color: '#38bdf8' }}>ADMIN</span>
                 </div>
                 <div style={{ fontSize: '0.76rem', color: '#7dd3fc' }}>
                   Website &amp; Chemical Catalog Portal
@@ -545,7 +546,8 @@ export default function AdminPage() {
           />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div className="font-display" style={{ fontSize: '1rem', fontWeight: 800, color: '#ffffff' }}>
-              INTECH <span style={{ color: '#38bdf8' }}>ADMIN</span>
+              <span className="font-brand" style={{ fontWeight: 400, letterSpacing: '0.03em' }}>INTECH</span>{' '}
+              <span style={{ color: '#38bdf8' }}>ADMIN</span>
             </div>
             <div style={{ fontSize: '0.7rem', color: '#94a3b8' }}>Water Treatment Portal</div>
           </div>

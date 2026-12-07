@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, ShieldCheck, Clock } from 'lucide-react';
 import { useSiteContent } from '../context/SiteContentContext';
+import BrandWordmark from './BrandWordmark';
 
 export default function Footer() {
   const { content } = useSiteContent();
@@ -36,8 +37,8 @@ export default function Footer() {
                 style={{ width: '56px', height: '56px', borderRadius: '10px', objectFit: 'contain', display: 'block' }}
               />
               <div>
-                <div className="font-brand" style={{ color: '#ffffff', fontWeight: 400, fontSize: '1.22rem', letterSpacing: '0.03em' }}>
-                  {content.companyName}
+                <div style={{ lineHeight: 1, marginBottom: '5px' }}>
+                  <BrandWordmark name={content.companyName} color="#ffffff" height={19} />
                 </div>
                 <div style={{ color: '#38bdf8', fontSize: '0.78rem', fontWeight: 600 }}>
                   ESTABLISHED {content.established}

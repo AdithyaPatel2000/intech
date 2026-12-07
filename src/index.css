@@ -55,7 +55,11 @@ h1, h2, h3, h4, .font-display {
 .font-brand {
   font-family: 'Bauhaus 93', 'Plus Jakarta Sans', sans-serif;
   font-weight: 400;
-  letter-spacing: 0.03em;
+  font-synthesis: none;
+  letter-spacing: 0.05em;
+  word-spacing: 0.14em;
+  -webkit-font-smoothing: auto;
+  text-rendering: geometricPrecision;
 }
 
 .font-mono {
@@ -96,9 +100,9 @@ button {
 
 .glass-page-bg {
   background:
-    radial-gradient(circle at 10% 12%, rgba(56, 189, 248, 0.16) 0%, transparent 42%),
-    radial-gradient(circle at 90% 78%, rgba(6, 182, 212, 0.14) 0%, transparent 45%),
-    linear-gradient(180deg, #edf6fc 0%, #e4f1fb 50%, #f1f7fd 100%);
+    radial-gradient(circle at 12% 10%, rgba(2, 132, 199, 0.24) 0%, transparent 44%),
+    radial-gradient(circle at 88% 78%, rgba(6, 182, 212, 0.22) 0%, transparent 46%),
+    linear-gradient(180deg, #d3eaf9 0%, #c3e1f6 52%, #daedfa 100%);
 }
 
 .glass-card {

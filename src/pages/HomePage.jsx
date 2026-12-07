@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import WaterCanvas from '../components/WaterCanvas';
 import TreatmentFlowSection from '../components/TreatmentFlowSection';
+import BrandWordmark from '../components/BrandWordmark';
 import { PRODUCT_CATEGORIES } from '../data/productsData';
 import { COMPANY_INFO } from '../data/companyData';
 import { useSiteContent } from '../context/SiteContentContext';
@@ -246,8 +247,12 @@ export default function HomePage() {
                     }}
                   />
                   <div>
-                    <div className="font-brand" style={{ fontSize: '1.22rem', fontWeight: 400, letterSpacing: '0.03em', color: '#ffffff' }}>
-                      {content.companyName || 'INTECH CHEMICALS'}
+                    <div style={{ lineHeight: 1, marginBottom: '4px' }}>
+                      <BrandWordmark
+                        name={content.companyName || 'INTECH CHEMICALS'}
+                        color="#ffffff"
+                        height={19}
+                      />
                     </div>
                     <div style={{ fontSize: '0.78rem', color: '#7dd3fc', fontWeight: 600 }}>
                       {content.heroCardLocation || 'IDA Jeedimetla, Hyderabad • Since 2005'}

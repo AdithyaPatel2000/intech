@@ -31,7 +31,7 @@ export default function AboutPage() {
                 Company Profile • Since {content.established}
               </div>
               <h1 className="font-display" style={{ fontSize: 'clamp(1.85rem, 3vw, 2.5rem)', fontWeight: 800, color: '#0f172a' }}>
-                About {content.companyName}
+                About <span className="font-brand" style={{ fontWeight: 400, letterSpacing: '0.02em' }}>{content.companyName}</span>
               </h1>
             </div>
           </div>
