@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Play, Image as ImageIcon, Film, X, LayoutGrid, Maximize2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Play, Camera, Image as ImageIcon, Film, X, LayoutGrid, ChevronLeft, ChevronRight } from 'lucide-react';
 import { GALLERY_CATEGORIES, DEFAULT_GALLERY_ITEMS } from '../data/galleryDefaults';
 import { subscribeGalleryItems } from '../firebase/galleryService';
 
@@ -54,18 +54,15 @@ export default function GalleryPage() {
           </p>
         </motion.div>
 
-        {/* Glassy Filter Bar */}
+        {/* Filter Bar: Media Type (Left) + Categories (Right) */}
         <div
-          className="glass-card"
           style={{
             display: 'flex',
             flexWrap: 'wrap',
             justifyContent: 'space-between',
             alignItems: 'center',
             gap: '12px',
-            padding: '14px 18px',
-            borderRadius: '20px',
-            marginBottom: '28px',
+            marginBottom: '24px',
           }}
         >
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -139,185 +136,142 @@ export default function GalleryPage() {
           </div>
         </div>
 
-        {/* Clean Frosted-Glass Media Grid */}
-        <motion.div layout className="grid-3" style={{ gap: '22px' }}>
-          <AnimatePresence>
-            {filtered.map((item, idx) => (
+        {/* Dense Bento Collage Grid (matching reference) */}
+        <div className="intech-gallery-bento">
+          {filtered.map((item) => {
+            const tileClass =
+              item.tileSize === 'wide'
+                ? 'tile-wide'
+                : item.tileSize === 'tall'
+                ? 'tile-tall'
+                : 'tile-square';
+            return (
               <motion.div
                 key={item.id}
                 layout
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                whileHover={{ y: -6 }}
-                transition={{ duration: 0.3, delay: (idx % 3) * 0.04 }}
+                whileHover={{ y: -3 }}
                 onClick={() => setLightboxItem(item)}
-                className="glass-card gallery-glass-card"
+                className={`gallery-tile gallery-glass-card ${tileClass}`}
                 style={{
-                  borderRadius: '22px',
-                  padding: '12px',
+                  position: 'relative',
+                  borderRadius: '18px',
+                  overflow: 'hidden',
                   cursor: 'pointer',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
+                  background: '#061830',
+                  border: '1px solid rgba(255, 255, 255, 0.72)',
+                  boxShadow: '0 14px 32px -12px rgba(2, 132, 199, 0.22)',
                 }}
               >
-                <div>
-                  {/* Crisp 16:10 Media Frame */}
-                  <div
+                {item.mediaType === 'video' ? (
+                  <video
+                    src={item.url}
+                    poster={item.posterUrl || undefined}
+                    muted
+                    loop
+                    playsInline
+                    autoPlay
+                    className="gallery-media-zoom"
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  />
+                ) : (
+                  <img
+                    src={item.url}
+                    alt={item.title}
+                    className="gallery-media-zoom"
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  />
+                )}
+
+                {/* Top Category (Left) & Media Type Badge (Right) */}
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: '12px',
+                    left: '12px',
+                    right: '12px',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: '8px',
+                    pointerEvents: 'none',
+                  }}
+                >
+                  <span
                     style={{
-                      position: 'relative',
-                      aspectRatio: '16 / 10',
-                      borderRadius: '15px',
-                      overflow: 'hidden',
-                      background: '#061830',
-                      border: '1px solid rgba(148, 163, 184, 0.2)',
+                      padding: '5px 11px',
+                      borderRadius: '999px',
+                      background: 'rgba(3, 11, 23, 0.68)',
+                      backdropFilter: 'blur(8px)',
+                      color: '#ffffff',
+                      fontSize: '0.73rem',
+                      fontWeight: 700,
+                      border: '1px solid rgba(255, 255, 255, 0.14)',
+                    }}
+                  >
+                    {item.category}
+                  </span>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      padding: item.mediaType === 'video' ? '5px 10px' : '6px',
+                      borderRadius: '999px',
+                      background: item.mediaType === 'video' ? '#0284c7' : 'rgba(15, 23, 42, 0.68)',
+                      backdropFilter: 'blur(8px)',
+                      color: '#ffffff',
+                      fontSize: '0.72rem',
+                      fontWeight: 700,
+                      boxShadow: item.mediaType === 'video' ? '0 4px 12px rgba(2, 132, 199, 0.45)' : 'none',
                     }}
                   >
                     {item.mediaType === 'video' ? (
-                      <video
-                        src={item.url}
-                        poster={item.posterUrl || undefined}
-                        muted
-                        loop
-                        playsInline
-                        autoPlay
-                        className="gallery-media-zoom"
-                        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                      />
+                      <>
+                        <Play size={10} fill="#ffffff" />
+                        <span>{item.duration || 'VIDEO'}</span>
+                      </>
                     ) : (
-                      <img
-                        src={item.url}
-                        alt={item.title}
-                        className="gallery-media-zoom"
-                        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                      />
+                      <Camera size={13} />
                     )}
-
-                    {/* Top Glass Corner Badges */}
-                    <div
-                      style={{
-                        position: 'absolute',
-                        top: '10px',
-                        left: '10px',
-                        right: '10px',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: '8px',
-                        pointerEvents: 'none',
-                      }}
-                    >
-                      <span
-                        style={{
-                          padding: '4px 10px',
-                          borderRadius: '999px',
-                          background: 'rgba(3, 11, 23, 0.68)',
-                          backdropFilter: 'blur(8px)',
-                          color: '#e0f2fe',
-                          fontSize: '0.7rem',
-                          fontWeight: 700,
-                        }}
-                      >
-                        {item.category}
-                      </span>
-                      <span
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          padding: '4px 9px',
-                          borderRadius: '999px',
-                          background: item.mediaType === 'video' ? 'rgba(2, 132, 199, 0.9)' : 'rgba(15, 23, 42, 0.7)',
-                          backdropFilter: 'blur(8px)',
-                          color: '#ffffff',
-                          fontSize: '0.7rem',
-                          fontWeight: 700,
-                        }}
-                      >
-                        {item.mediaType === 'video' ? <Play size={10} /> : <ImageIcon size={10} />}
-                        <span>{item.mediaType === 'video' ? item.duration || 'VIDEO' : 'PHOTO'}</span>
-                      </span>
-                    </div>
-
-                    {/* Center Play Icon for Video */}
-                    {item.mediaType === 'video' && (
-                      <div
-                        style={{
-                          position: 'absolute',
-                          top: '50%',
-                          left: '50%',
-                          transform: 'translate(-50%, -50%)',
-                          width: '50px',
-                          height: '50px',
-                          borderRadius: '50%',
-                          background: 'rgba(2, 132, 199, 0.85)',
-                          backdropFilter: 'blur(8px)',
-                          border: '2px solid rgba(255, 255, 255, 0.65)',
-                          color: '#ffffff',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          boxShadow: '0 10px 26px rgba(2, 132, 199, 0.5)',
-                        }}
-                      >
-                        <Play size={20} fill="#ffffff" />
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Clean Card Content Below Image */}
-                  <div style={{ padding: '14px 6px 6px' }}>
-                    <h3
-                      className="font-display"
-                      style={{
-                        fontSize: '1.03rem',
-                        fontWeight: 700,
-                        color: '#0f172a',
-                        marginBottom: '6px',
-                        lineHeight: 1.3,
-                      }}
-                    >
-                      {item.title}
-                    </h3>
-                    {item.description && (
-                      <p
-                        style={{
-                          fontSize: '0.84rem',
-                          color: '#475569',
-                          lineHeight: 1.55,
-                          display: '-webkit-box',
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: 'vertical',
-                          overflow: 'hidden',
-                        }}
-                      >
-                        {item.description}
-                      </p>
-                    )}
-                  </div>
+                  </span>
                 </div>
 
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '10px 6px 4px',
-                    marginTop: '6px',
-                    borderTop: '1px solid rgba(2, 132, 199, 0.1)',
-                    fontSize: '0.8rem',
-                    fontWeight: 700,
-                    color: '#0284c7',
-                  }}
-                >
-                  <span>{item.mediaType === 'video' ? 'Play Video Reel' : 'View Fullscreen'}</span>
-                  <Maximize2 size={14} />
+                {/* Center Play Icon for Video */}
+                {item.mediaType === 'video' && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: '50%',
+                      left: '50%',
+                      transform: 'translate(-50%, -50%)',
+                      width: '52px',
+                      height: '52px',
+                      borderRadius: '50%',
+                      background: 'rgba(3, 11, 23, 0.62)',
+                      backdropFilter: 'blur(8px)',
+                      border: '1.5px solid rgba(255, 255, 255, 0.72)',
+                      color: '#ffffff',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      boxShadow: '0 8px 24px rgba(2, 132, 199, 0.4)',
+                      pointerEvents: 'none',
+                    }}
+                  >
+                    <Play size={20} fill="#ffffff" style={{ marginLeft: '2px' }} />
+                  </div>
+                )}
+
+                {/* Hover-Only Caption Reveal */}
+                <div className="gallery-hover-caption">
+                  <div className="font-display" style={{ fontSize: '0.96rem', fontWeight: 700, color: '#ffffff', lineHeight: 1.3 }}>
+                    {item.title}
+                  </div>
                 </div>
               </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+            );
+          })}
+        </div>
       </div>
 
       {/* Lightbox Modal with Prev/Next Navigation */}
@@ -417,13 +371,54 @@ export default function GalleryPage() {
       </AnimatePresence>
 
       <style>{`
+        .intech-gallery-bento {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          grid-auto-rows: 225px;
+          grid-auto-flow: dense;
+          gap: 16px;
+        }
+        .tile-wide {
+          grid-column: span 2;
+        }
+        .tile-tall {
+          grid-row: span 2;
+        }
         .gallery-media-zoom {
-          transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+          transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .gallery-glass-card:hover .gallery-media-zoom {
           transform: scale(1.05);
         }
+        .gallery-hover-caption {
+          position: absolute;
+          inset: auto 0 0 0;
+          padding: 28px 14px 14px;
+          background: linear-gradient(180deg, rgba(3, 11, 23, 0) 0%, rgba(3, 11, 23, 0.85) 100%);
+          opacity: 0;
+          transform: translateY(6px);
+          transition: opacity 0.25s ease, transform 0.25s ease;
+          pointer-events: none;
+        }
+        .gallery-glass-card:hover .gallery-hover-caption {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        @media (max-width: 900px) {
+          .intech-gallery-bento {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-auto-rows: 210px;
+          }
+        }
         @media (max-width: 600px) {
+          .intech-gallery-bento {
+            grid-template-columns: 1fr;
+            grid-auto-rows: 240px;
+          }
+          .tile-wide, .tile-tall {
+            grid-column: span 1;
+            grid-row: span 1;
+          }
           .products-filter-bar {
             flex-wrap: nowrap !important;
             overflow-x: auto !important;

@@ -63,7 +63,9 @@ h1, h2, h3, h4, .font-display {
 }
 
 .font-mono {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
 }
 
 a {
@@ -99,10 +101,13 @@ button {
 }
 
 .glass-page-bg {
-  background:
-    radial-gradient(circle at 12% 10%, rgba(2, 132, 199, 0.24) 0%, transparent 44%),
-    radial-gradient(circle at 88% 78%, rgba(6, 182, 212, 0.22) 0%, transparent 46%),
-    linear-gradient(180deg, #d3eaf9 0%, #c3e1f6 52%, #daedfa 100%);
+  position: relative;
+  background: transparent;
+}
+
+.glass-page-bg > .container {
+  position: relative;
+  z-index: 1;
 }
 
 .glass-card {

@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { ShieldCheck, Award, Building2 } from 'lucide-react';
 import { COMPANY_INFO } from '../data/companyData';
 import { useSiteContent } from '../context/SiteContentContext';
+import BrandWordmark from '../components/BrandWordmark';
 
 export default function AboutPage() {
   const { content } = useSiteContent();
@@ -30,8 +31,9 @@ export default function AboutPage() {
               <div style={{ color: '#0284c7', fontSize: '0.82rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '6px' }}>
                 Company Profile • Since {content.established}
               </div>
-              <h1 className="font-display" style={{ fontSize: 'clamp(1.85rem, 3vw, 2.5rem)', fontWeight: 800, color: '#0f172a' }}>
-                About <span className="font-brand" style={{ fontWeight: 400, letterSpacing: '0.02em' }}>{content.companyName}</span>
+              <h1 className="font-display" style={{ fontSize: 'clamp(1.85rem, 3vw, 2.5rem)', fontWeight: 800, color: '#0f172a', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
+                <span>About</span>
+                <BrandWordmark name={content.companyName} color="#0284c7" height={28} />
               </h1>
             </div>
           </div>

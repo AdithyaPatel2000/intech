@@ -5,6 +5,7 @@ import { SiteContentProvider } from './context/SiteContentContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import MobileActionBar from './components/MobileActionBar';
+import AmbientWaterBackdrop from './components/AmbientWaterBackdrop';
 import HomePage from './pages/HomePage';
 import ProductsPage from './pages/ProductsPage';
 import ServicesPage from './pages/ServicesPage';
@@ -26,9 +27,10 @@ function AppShell() {
   const isAdminRoute = pathname.startsWith('/admin');
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', position: 'relative' }}>
+      {!isAdminRoute && <AmbientWaterBackdrop />}
       {!isAdminRoute && <Navbar />}
-      <main style={{ flex: 1 }}>
+      <main style={{ flex: 1, position: 'relative', zIndex: 1 }}>
         <motion.div
           key={pathname}
           initial={{ opacity: 0.92, y: 6 }}
@@ -46,7 +48,7 @@ function AppShell() {
           </Routes>
         </motion.div>
       </main>
-      {!isAdminRoute && <Footer />}
+      {!isAdminRoute && <div style={{ position: 'relative', zIndex: 1 }}><Footer /></div>}
       {!isAdminRoute && <MobileActionBar />}
     </div>
   );

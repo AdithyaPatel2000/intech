@@ -7,6 +7,7 @@ import { submitEnquiry } from '../firebase/enquiries';
 import { isFirebaseConfigured } from '../firebase/config';
 import { useSiteContent } from '../context/SiteContentContext';
 import { validateContactForm } from '../utils/validation';
+import BrandWordmark from '../components/BrandWordmark';
 
 export default function ContactPage() {
   const { content } = useSiteContent();
@@ -613,19 +614,17 @@ export default function ContactPage() {
                       </div>
                       <div style={{ minWidth: 0 }}>
                         <div
-                          className="font-brand"
                           style={{
-                            fontSize: '1.05rem',
-                            fontWeight: 400,
-                            letterSpacing: '0.03em',
-                            color: '#0f172a',
-                            lineHeight: 1.25,
-                            whiteSpace: 'nowrap',
+                            lineHeight: 1,
+                            marginBottom: '4px',
                             overflow: 'hidden',
-                            textOverflow: 'ellipsis',
                           }}
                         >
-                          {mapTitle}
+                          <BrandWordmark
+                            name={mapTitle}
+                            color="#0f172a"
+                            height={17}
+                          />
                         </div>
                         <div
                           style={{
