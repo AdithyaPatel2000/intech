@@ -5,6 +5,7 @@ import {
   setDoc,
   deleteDoc,
   serverTimestamp,
+  onSnapshot,
 } from 'firebase/firestore';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { db, storage, isFirebaseConfigured } from './config';
@@ -19,6 +20,26 @@ export async function fetchGalleryItems() {
   } catch {
     return DEFAULT_GALLERY_ITEMS;
   }
+}
+
+export function subscribeGalleryItems(callback, onError) {
+  if (!isFirebaseConfigured || !db) {
+    callback(DEFAULT_GALLERY_ITEMS);
+    return () => {};
+  }
+  return onSnapshot(
+    collection(db, 'gallery'),
+    (snap) => {
+      if (snap.empty) {
+        callback(DEFAULT_GALLERY_ITEMS);
+      } else {
+        callback(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      }
+    },
+    (err) => {
+      if (onError) onError(err);
+    }
+  );
 }
 
 export async function saveGalleryItem(item) {

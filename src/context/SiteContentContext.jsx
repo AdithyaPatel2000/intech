@@ -2,7 +2,7 @@ import { createContext, useContext, useState, useEffect, useCallback } from 'rea
 import { doc, setDoc, onSnapshot, collection, serverTimestamp } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '../firebase/config';
 import { COMPANY_INFO } from '../data/companyData';
-import { PRODUCTS as DEFAULT_PRODUCTS } from '../data/productsData';
+import { PRODUCTS as DEFAULT_PRODUCTS, PRODUCT_CATEGORIES, sortProductsByCategory } from '../data/productsData';
 import { fetchProductsList, seedAllDefaultProducts } from '../firebase/productsService';
 
 export const DEFAULT_SITE_CONTENT = {
@@ -74,8 +74,8 @@ export const DEFAULT_SITE_CONTENT = {
   factoryAddressLine2: COMPANY_INFO.factoryAddress.lines[1],
   factoryAddressLine3: COMPANY_INFO.factoryAddress.lines[2],
   mapLocationName: COMPANY_INFO.name,
-  mapQuery: 'Plot Nos. 77 & 78, Road No. 12, SVCIE, IDA Jeedimetla, Hyderabad, Telangana 500055',
-  mapDirectionsUrl: '',
+  mapQuery: '17.5221633, 78.4571507',
+  mapDirectionsUrl: 'https://maps.app.goo.gl/k2QzDdVcNhYZr5TB9',
   qualityPolicy: COMPANY_INFO.qualityPolicy,
   values: COMPANY_INFO.values,
   aboutPara1: COMPANY_INFO.aboutParagraphs[0],
@@ -93,6 +93,7 @@ export const DEFAULT_SITE_CONTENT = {
     'Manufacturing and supplying high-performance water treatment, boiler, cooling tower, RO membrane, ETP, STP, and fuel additive chemicals across India.',
   footerCopyright: 'INTECH CHEMICALS. All rights reserved.',
   footerLocationLabel: 'Total Water Treatment Chemical Manufacturers • Hyderabad, Telangana',
+  categoryColors: Object.fromEntries(PRODUCT_CATEGORIES.map((c) => [c.id, c.accent])),
 };
 
 const SiteContentContext = createContext({
@@ -117,9 +118,21 @@ export function SiteContentProvider({ children }) {
   }, []);
 
   useEffect(() => {
+    let channel = null;
+    if (typeof BroadcastChannel !== 'undefined') {
+      channel = new BroadcastChannel('intech-live-sync');
+      channel.onmessage = (e) => {
+        if (e?.data?.type === 'SITE_CONTENT_UPDATED' && e.data.content) {
+          setContent((prev) => ({ ...prev, ...e.data.content }));
+        }
+      };
+    }
+
     if (!isFirebaseConfigured || !db) {
       setLoading(false);
-      return;
+      return () => {
+        if (channel) channel.close();
+      };
     }
 
     // Real-time Firestore listener so edits in /admin update all open tabs instantly without refresh
@@ -127,7 +140,18 @@ export function SiteContentProvider({ children }) {
       doc(db, 'siteContent', 'main'),
       (snap) => {
         if (snap.exists()) {
-          setContent((prev) => ({ ...prev, ...snap.data() }));
+          const data = snap.data();
+          if (data.companyLogoUrl === '/assets/intech-hex-badge.svg') {
+            data.companyLogoUrl = '/assets/intech-hex-badge.jpeg';
+          }
+          setContent((prev) => ({
+            ...prev,
+            ...data,
+            categoryColors: {
+              ...DEFAULT_SITE_CONTENT.categoryColors,
+              ...(data.categoryColors || {}),
+            },
+          }));
         }
         setLoading(false);
       },
@@ -138,29 +162,42 @@ export function SiteContentProvider({ children }) {
       collection(db, 'products'),
       (snap) => {
         if (!snap.empty) {
-          setProducts(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+          setProducts(sortProductsByCategory(snap.docs.map((d) => ({ id: d.id, ...d.data() }))));
         }
       },
       () => {}
     );
 
     return () => {
+      if (channel) channel.close();
       unsubContent();
       unsubProducts();
     };
   }, []);
 
+  const broadcastContent = (nextContent) => {
+    if (typeof BroadcastChannel !== 'undefined') {
+      const ch = new BroadcastChannel('intech-live-sync');
+      ch.postMessage({ type: 'SITE_CONTENT_UPDATED', content: nextContent });
+      ch.close();
+    }
+  };
+
   const saveContent = async (updated) => {
     const merged = { ...content, ...updated };
+    const cleanPayload = Object.fromEntries(
+      Object.entries(merged).filter(([, v]) => v !== undefined)
+    );
     if (isFirebaseConfigured && db) {
       await setDoc(
         doc(db, 'siteContent', 'main'),
-        { ...merged, updatedAt: serverTimestamp() },
+        { ...cleanPayload, updatedAt: serverTimestamp() },
         { merge: true }
       );
     }
-    setContent(merged);
-    return merged;
+    setContent(cleanPayload);
+    broadcastContent(cleanPayload);
+    return cleanPayload;
   };
 
   const resetContent = async () => {
@@ -171,6 +208,7 @@ export function SiteContentProvider({ children }) {
       });
     }
     setContent(DEFAULT_SITE_CONTENT);
+    broadcastContent(DEFAULT_SITE_CONTENT);
     return DEFAULT_SITE_CONTENT;
   };
 

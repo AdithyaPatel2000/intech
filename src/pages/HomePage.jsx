@@ -237,15 +237,16 @@ export default function HomePage() {
                     src={content.companyLogoUrl || '/assets/intech-hex-badge.jpeg'}
                     alt={content.companyName || 'INTECH Chemicals Since 2005'}
                     style={{
-                      width: '48px',
-                      height: '48px',
+                      width: '54px',
+                      height: '54px',
                       borderRadius: '12px',
-                      objectFit: 'cover',
+                      objectFit: 'contain',
+                      display: 'block',
                       border: '1px solid rgba(56, 189, 248, 0.35)',
                     }}
                   />
                   <div>
-                    <div className="font-display" style={{ fontSize: '1.1rem', fontWeight: 800, color: '#ffffff' }}>
+                    <div className="font-brand" style={{ fontSize: '1.22rem', fontWeight: 400, letterSpacing: '0.03em', color: '#ffffff' }}>
                       {content.companyName || 'INTECH CHEMICALS'}
                     </div>
                     <div style={{ fontSize: '0.78rem', color: '#7dd3fc', fontWeight: 600 }}>

@@ -33,10 +33,10 @@ export default function Footer() {
               <img
                 src={content.companyLogoUrl || '/assets/intech-hex-badge.jpeg'}
                 alt={content.companyName || 'INTECH Chemicals'}
-                style={{ width: '48px', height: '48px', borderRadius: '10px', objectFit: 'cover' }}
+                style={{ width: '56px', height: '56px', borderRadius: '10px', objectFit: 'contain', display: 'block' }}
               />
               <div>
-                <div className="font-display" style={{ color: '#ffffff', fontWeight: 800, fontSize: '1.1rem' }}>
+                <div className="font-brand" style={{ color: '#ffffff', fontWeight: 400, fontSize: '1.22rem', letterSpacing: '0.03em' }}>
                   {content.companyName}
                 </div>
                 <div style={{ color: '#38bdf8', fontSize: '0.78rem', fontWeight: 600 }}>
@@ -47,8 +47,8 @@ export default function Footer() {
             <p style={{ fontSize: '0.9rem', lineHeight: 1.65, color: '#94a3b8', marginBottom: '16px' }}>
               {content.footerTagline}
             </p>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#34d399', fontSize: '0.84rem', fontWeight: 600 }}>
-              <Clock size={15} />
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#94a3b8', fontSize: '0.84rem', fontWeight: 600 }}>
+              <Clock size={15} color="#38bdf8" style={{ flexShrink: 0 }} />
               <span>{content.availability}</span>
             </div>
           </div>
@@ -110,8 +110,8 @@ export default function Footer() {
                 <Mail size={15} color="#38bdf8" />
                 <span>{content.email}</span>
               </a>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#34d399', fontSize: '0.82rem', marginTop: '4px' }}>
-                <ShieldCheck size={15} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#94a3b8', fontSize: '0.82rem', marginTop: '4px' }}>
+                <ShieldCheck size={15} color="#38bdf8" style={{ flexShrink: 0 }} />
                 <span>Confidence • Commitment • Responsibility</span>
               </div>
             </div>

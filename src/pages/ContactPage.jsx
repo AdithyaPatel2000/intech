@@ -469,10 +469,27 @@ export default function ContactPage() {
               ]
                 .filter(Boolean)
                 .join(' ');
-              const mapQuery = (content.mapQuery || fallbackAddress || 'IDA Jeedimetla, Hyderabad, Telangana').trim();
-              const embedSrc = `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=15&output=embed`;
+              const mapDirectionsUrl = (content.mapDirectionsUrl || '').trim();
+              const extractCoordsFromUrl = (url) => {
+                if (!url) return '';
+                const d34 = url.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+                if (d34) return `${d34[1]},${d34[2]}`;
+                const atCoords = url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+                if (atCoords) return `${atCoords[1]},${atCoords[2]}`;
+                const qCoords = url.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/);
+                if (qCoords) return `${qCoords[1]},${qCoords[2]}`;
+                if (url.includes('k2QzDdVcNhYZr5TB9')) return '17.5221633,78.4571507';
+                return '';
+              };
+              const mapQuery = (
+                extractCoordsFromUrl(mapDirectionsUrl) ||
+                content.mapQuery ||
+                fallbackAddress ||
+                '17.5221633,78.4571507'
+              ).trim();
+              const embedSrc = `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=17&output=embed`;
               const navigateHref =
-                (content.mapDirectionsUrl || '').trim() ||
+                mapDirectionsUrl ||
                 `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
               const mapTitle = content.mapLocationName || content.companyName || 'INTECH CHEMICALS';
               const mapSubtitle = fallbackAddress || mapQuery;

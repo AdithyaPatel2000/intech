@@ -472,3 +472,23 @@ export const PRODUCTS = [
   },
 ];
 
+const CATEGORY_ORDER = new Map(PRODUCT_CATEGORIES.map((c, idx) => [c.id, idx]));
+const DEFAULT_PRODUCT_ORDER = new Map(PRODUCTS.map((p, idx) => [p.code, idx]));
+
+/**
+ * Sort products sequentially by category order, then curated catalog order, then code.
+ */
+export function sortProductsByCategory(list = []) {
+  return [...list].sort((a, b) => {
+    const catA = CATEGORY_ORDER.has(a.categoryId) ? CATEGORY_ORDER.get(a.categoryId) : Number.MAX_SAFE_INTEGER;
+    const catB = CATEGORY_ORDER.has(b.categoryId) ? CATEGORY_ORDER.get(b.categoryId) : Number.MAX_SAFE_INTEGER;
+    if (catA !== catB) return catA - catB;
+
+    const defA = DEFAULT_PRODUCT_ORDER.has(a.code) ? DEFAULT_PRODUCT_ORDER.get(a.code) : Number.MAX_SAFE_INTEGER;
+    const defB = DEFAULT_PRODUCT_ORDER.has(b.code) ? DEFAULT_PRODUCT_ORDER.get(b.code) : Number.MAX_SAFE_INTEGER;
+    if (defA !== defB) return defA - defB;
+
+    return String(a.code || '').localeCompare(String(b.code || ''), undefined, { numeric: true });
+  });
+}
+

@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Play, Image as ImageIcon, Film, X, LayoutGrid, Maximize2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { GALLERY_CATEGORIES, DEFAULT_GALLERY_ITEMS } from '../data/galleryDefaults';
-import { fetchGalleryItems } from '../firebase/galleryService';
+import { subscribeGalleryItems } from '../firebase/galleryService';
 
 export default function GalleryPage() {
   const [items, setItems] = useState(DEFAULT_GALLERY_ITEMS);
@@ -11,7 +11,8 @@ export default function GalleryPage() {
   const [lightboxItem, setLightboxItem] = useState(null);
 
   useEffect(() => {
-    fetchGalleryItems().then(setItems).catch(() => {});
+    const unsub = subscribeGalleryItems(setItems);
+    return () => unsub();
   }, []);
 
   const photoCount = items.filter((i) => i.mediaType === 'photo').length;

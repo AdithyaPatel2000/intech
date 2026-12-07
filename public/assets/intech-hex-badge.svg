@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#072a5e" />
+      <stop offset="100%" stop-color="#021029" />
+    </linearGradient>
+    <linearGradient id="hexRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="50%" stop-color="#0284ff" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </linearGradient>
+    <linearGradient id="dropHighlight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0284ff" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded dark navy badge background -->
+  <rect width="128" height="128" rx="24" fill="url(#bgGrad)" />
+
+  <!-- Crisp outer white hexagon -->
+  <path
+    d="M 64 10
+       L 111 37
+       L 111 91
+       L 64 118
+       L 17 91
+       L 17 37 Z"
+    fill="#04193b"
+    stroke="#ffffff"
+    stroke-width="4"
+    stroke-linejoin="round"
+  />
+
+  <!-- Crisp inner blue hexagon ring -->
+  <path
+    d="M 64 16
+       L 106 40
+       L 106 88
+       L 64 112
+       L 22 88
+       L 22 40 Z"
+    fill="none"
+    stroke="url(#hexRing)"
+    stroke-width="4.5"
+    stroke-linejoin="round"
+  />
+
+  <!-- Large, bold, razor-sharp Water Droplet -->
+  <path
+    d="M 64 28
+       C 64 28, 89 58, 89 76
+       C 89 90.5, 78 101, 64 101
+       C 50 101, 39 90.5, 39 76
+       C 39 61, 55 46, 64 28 Z"
+    fill="#ffffff"
+    stroke="#020617"
+    stroke-width="4"
+    stroke-linejoin="round"
+  />
+
+  <!-- Bright blue inner droplet accent -->
+  <path
+    d="M 76 66
+       C 79 72, 79 81, 73 88"
+    fill="none"
+    stroke="url(#dropHighlight)"
+    stroke-width="5"
+    stroke-linecap="round"
+  />
+</svg>

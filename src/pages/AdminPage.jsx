@@ -35,7 +35,7 @@ import {
   getAdminProfile,
   ADMIN_PROFILE_UPDATED_EVENT,
 } from '../firebase/authService';
-import { fetchEnquiries, updateEnquiryStatus, deleteEnquiry } from '../firebase/enquiries';
+import { fetchEnquiries, subscribeEnquiries, updateEnquiryStatus, deleteEnquiry } from '../firebase/enquiries';
 import { useSiteContent } from '../context/SiteContentContext';
 import AdminProductsTab from './admin/AdminProductsTab';
 import AdminProfileTab from './admin/AdminProfileTab';
@@ -89,14 +89,29 @@ export default function AdminPage() {
           displayName: prof?.displayName || currentUser.displayName || 'Super Admin',
           email: prof?.email || currentUser.email || '',
         });
-        loadEnquiries();
       } else {
         setAdminBadge({ displayName: '', email: '' });
+        setEnquiries([]);
       }
       setAuthLoading(false);
     });
     return () => unsub();
   }, []);
+
+  useEffect(() => {
+    if (!user) return undefined;
+    setEnquiriesLoading(true);
+    const unsubEnquiries = subscribeEnquiries(
+      (list) => {
+        setEnquiries(list);
+        setEnquiriesLoading(false);
+      },
+      () => {
+        setEnquiriesLoading(false);
+      }
+    );
+    return () => unsubEnquiries();
+  }, [user]);
 
   useEffect(() => {
     const onUpdated = (e) => {
@@ -170,6 +185,8 @@ export default function AdminPage() {
     try {
       await saveContent(formState);
       setSaveBanner('All website texts, logos, images, addresses, phones, and footer details saved to Firestore.');
+    } catch (err) {
+      setSaveBanner(`error:${err?.message || 'Failed to save changes to Firestore.'}`);
     } finally {
       setSavingContent(false);
     }
@@ -182,6 +199,8 @@ export default function AdminPage() {
       const def = await resetContent();
       setFormState(def);
       setSaveBanner('Website content reset to original defaults.');
+    } catch (err) {
+      setSaveBanner(`error:${err?.message || 'Failed to reset website content.'}`);
     } finally {
       setSavingContent(false);
     }
@@ -193,6 +212,8 @@ export default function AdminPage() {
     try {
       const res = await syncAllToFirestore();
       setSyncNotice(`All site content & ${res.productsCount} products synced to Cloud Firestore!`);
+    } catch (err) {
+      setSyncNotice(`Sync failed: ${err?.message || 'Unknown Firestore error'}`);
     } finally {
       setSyncingAll(false);
     }

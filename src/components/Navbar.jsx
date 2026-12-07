@@ -81,23 +81,24 @@ export default function Navbar() {
             alt={content.companyName || 'INTECH Chemicals Badge'}
             className="nav-logo-img"
             style={{
-              width: '40px',
-              height: '40px',
+              width: '52px',
+              height: '52px',
               borderRadius: '10px',
-              objectFit: 'cover',
+              objectFit: 'contain',
+              display: 'block',
               flexShrink: 0,
               boxShadow: '0 4px 12px rgba(2, 132, 199, 0.25)',
             }}
           />
           <div style={{ minWidth: 0 }}>
             <div
-              className="font-display nav-brand-title"
+              className="font-brand nav-brand-title"
               style={{
-                fontSize: '1.02rem',
-                fontWeight: 800,
-                letterSpacing: '0.02em',
-                color: solidHeader ? '#0369a1' : '#ffffff',
-                lineHeight: 1.15,
+                fontSize: '1.16rem',
+                fontWeight: 400,
+                letterSpacing: '0.03em',
+                color: solidHeader ? '#0284c7' : '#ffffff',
+                lineHeight: 1.12,
                 whiteSpace: 'nowrap',
               }}
             >

@@ -7,7 +7,7 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from './config';
-import { PRODUCTS as DEFAULT_PRODUCTS } from '../data/productsData';
+import { PRODUCTS as DEFAULT_PRODUCTS, sortProductsByCategory } from '../data/productsData';
 
 const slugify = (code) =>
   code
@@ -20,7 +20,7 @@ export async function fetchProductsList() {
   try {
     const snap = await getDocs(collection(db, 'products'));
     if (snap.empty) return DEFAULT_PRODUCTS;
-    return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    return sortProductsByCategory(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
   } catch {
     return DEFAULT_PRODUCTS;
   }

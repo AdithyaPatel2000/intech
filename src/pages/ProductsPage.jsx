@@ -2,8 +2,17 @@ import { useState, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, FlaskConical, ArrowRight, CheckCircle2, Filter } from 'lucide-react';
-import { PRODUCT_CATEGORIES } from '../data/productsData';
+import { PRODUCT_CATEGORIES, sortProductsByCategory } from '../data/productsData';
 import { useSiteContent } from '../context/SiteContentContext';
+
+function isLightHex(hex) {
+  if (!hex || typeof hex !== 'string' || !hex.startsWith('#') || hex.length < 7) return false;
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return lum > 0.65;
+}
 
 export default function ProductsPage() {
   const { products, content } = useSiteContent();
@@ -22,7 +31,7 @@ export default function ProductsPage() {
   };
 
   const filteredProducts = useMemo(() => {
-    return products.filter((p) => {
+    const filtered = products.filter((p) => {
       const matchesCat = selectedCategory === 'all' || p.categoryId === selectedCategory;
       const q = query.trim().toLowerCase();
       const matchesQuery =
@@ -33,6 +42,7 @@ export default function ProductsPage() {
         p.summary.toLowerCase().includes(q);
       return matchesCat && matchesQuery;
     });
+    return sortProductsByCategory(filtered);
   }, [products, selectedCategory, query]);
 
   const activeCategoryObj = PRODUCT_CATEGORIES.find((c) => c.id === selectedCategory);
@@ -124,6 +134,7 @@ export default function ProductsPage() {
           </button>
           {PRODUCT_CATEGORIES.map((cat) => {
             const active = selectedCategory === cat.id;
+            const catAccent = content.categoryColors?.[cat.id] || cat.accent;
             return (
               <button
                 key={cat.id}
@@ -132,8 +143,8 @@ export default function ProductsPage() {
                   padding: '8px 15px',
                   borderRadius: '999px',
                   border: active ? 'none' : '1px solid #cbd5e1',
-                  background: active ? cat.accent : '#ffffff',
-                  color: active ? '#ffffff' : '#334155',
+                  background: active ? catAccent : '#ffffff',
+                  color: active ? (isLightHex(catAccent) ? '#0f172a' : '#ffffff') : '#334155',
                   fontWeight: 600,
                   fontSize: '0.84rem',
                   transition: 'all 0.2s ease',
@@ -150,7 +161,8 @@ export default function ProductsPage() {
           <AnimatePresence>
             {filteredProducts.map((product) => {
               const cat = PRODUCT_CATEGORIES.find((c) => c.id === product.categoryId);
-              const accent = cat ? cat.accent : '#0284c7';
+              const accent = content.categoryColors?.[product.categoryId] || (cat ? cat.accent : '#0284c7');
+              const lightAccent = isLightHex(accent);
               return (
                 <motion.div
                   layout
@@ -176,8 +188,8 @@ export default function ProductsPage() {
                         style={{
                           padding: '5px 10px',
                           borderRadius: '8px',
-                          background: `${accent}16`,
-                          color: accent,
+                          background: accent,
+                          color: lightAccent ? '#0f172a' : '#ffffff',
                           fontSize: '0.8rem',
                           fontWeight: 700,
                         }}
@@ -193,12 +205,12 @@ export default function ProductsPage() {
                       {product.subCategory}
                     </h3>
 
-                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.8rem', fontWeight: 600, color: '#0369a1', marginBottom: '12px' }}>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.8rem', fontWeight: 600, color: lightAccent ? '#0f172a' : accent, marginBottom: '12px' }}>
                       <CheckCircle2 size={13} />
                       <span>{product.application}</span>
                     </div>
 
-                    <p style={{ fontSize: '0.89rem', color: '#475569', lineHeight: 1.62, marginBottom: '18px' }}>
+                    <p style={{ fontSize: '0.89rem', color: '#475569', lineHeight: 1.62, marginBottom: '18px', textAlign: 'justify' }}>
                       {product.summary}
                     </p>
                   </div>
@@ -208,13 +220,18 @@ export default function ProductsPage() {
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: '6px',
-                      fontSize: '0.85rem',
+                      gap: '7px',
+                      alignSelf: 'flex-start',
+                      padding: '9px 15px',
+                      borderRadius: '10px',
+                      background: '#0f172a',
+                      color: '#ffffff',
+                      fontSize: '0.84rem',
                       fontWeight: 700,
-                      color: accent,
+                      boxShadow: '0 4px 12px rgba(15, 23, 42, 0.16)',
                     }}
                   >
-                    <FlaskConical size={15} />
+                    <FlaskConical size={14} />
                     <span>Request TDS &amp; Quote</span>
                     <ArrowRight size={14} />
                   </Link>

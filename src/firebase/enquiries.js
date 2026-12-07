@@ -8,6 +8,7 @@ import {
   doc,
   updateDoc,
   deleteDoc,
+  onSnapshot,
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from './config';
 
@@ -29,6 +30,11 @@ export async function submitEnquiry(payload) {
       ...record,
       createdAt: serverTimestamp(),
     });
+    if (typeof BroadcastChannel !== 'undefined') {
+      const ch = new BroadcastChannel('intech-live-sync');
+      ch.postMessage({ type: 'ENQUIRY_SUBMITTED' });
+      ch.close();
+    }
     return { id: docRef.id, mode: 'firebase', ...record };
   }
 
@@ -36,6 +42,11 @@ export async function submitEnquiry(payload) {
   const id = `demo-${Date.now()}`;
   const saved = { id, mode: 'demo', ...record };
   localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify([saved, ...existing]));
+  if (typeof BroadcastChannel !== 'undefined') {
+    const ch = new BroadcastChannel('intech-live-sync');
+    ch.postMessage({ type: 'ENQUIRY_SUBMITTED' });
+    ch.close();
+  }
   return saved;
 }
 
@@ -49,6 +60,38 @@ export async function fetchEnquiries() {
     return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
   }
   return JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]');
+}
+
+/**
+ * Real-time subscription to enquiries for the Admin Panel.
+ */
+export function subscribeEnquiries(callback, onError) {
+  if (isFirebaseConfigured && db) {
+    const q = query(collection(db, 'enquiries'), orderBy('createdAt', 'desc'));
+    return onSnapshot(
+      q,
+      (snap) => {
+        callback(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      },
+      (err) => {
+        if (onError) onError(err);
+      }
+    );
+  }
+
+  callback(JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]'));
+  let ch = null;
+  if (typeof BroadcastChannel !== 'undefined') {
+    ch = new BroadcastChannel('intech-live-sync');
+    ch.onmessage = (e) => {
+      if (e?.data?.type === 'ENQUIRY_SUBMITTED') {
+        callback(JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]'));
+      }
+    };
+  }
+  return () => {
+    if (ch) ch.close();
+  };
 }
 
 export async function updateEnquiryStatus(id, status) {

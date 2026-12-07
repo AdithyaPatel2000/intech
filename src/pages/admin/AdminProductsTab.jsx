@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Edit3, Trash2, Search, CheckCircle2, X, Save, RefreshCw, AlertCircle } from 'lucide-react';
+import { Plus, Edit3, Trash2, Search, CheckCircle2, X, Save, RefreshCw, AlertCircle, Palette, RotateCcw, ChevronDown, ChevronUp } from 'lucide-react';
 import { PRODUCT_CATEGORIES } from '../../data/productsData';
 import { saveProductItem, deleteProductItem } from '../../firebase/productsService';
 import { useSiteContent } from '../../context/SiteContentContext';
@@ -14,14 +14,54 @@ const EMPTY_FORM = {
   summary: '',
 };
 
+const COLOR_PRESETS = [
+  // Dark
+  '#0f172a', '#1e3a8a', '#14532d', '#581c87', '#7c2d12',
+  // Normal
+  '#0284c7', '#059669', '#d97706', '#dc2626', '#7c3aed',
+  // Light
+  '#7dd3fc', '#6ee7b7', '#fde68a', '#c4b5fd', '#f9a8d4',
+];
+
 export default function AdminProductsTab() {
-  const { products, refreshProducts, syncAllToFirestore } = useSiteContent();
+  const { products, content, saveContent, refreshProducts, syncAllToFirestore } = useSiteContent();
   const [search, setSearch] = useState('');
   const [catFilter, setCatFilter] = useState('all');
   const [editing, setEditing] = useState(null);
   const [formErrors, setFormErrors] = useState({});
   const [saving, setSaving] = useState(false);
+  const [savingColors, setSavingColors] = useState(false);
+  const [showColorPanel, setShowColorPanel] = useState(false);
   const [notice, setNotice] = useState('');
+
+  const categoryColors = {
+    ...Object.fromEntries(PRODUCT_CATEGORIES.map((c) => [c.id, c.accent])),
+    ...(content.categoryColors || {}),
+  };
+
+  const handleCategoryColorChange = async (catId, hex) => {
+    const nextColors = { ...categoryColors, [catId]: hex };
+    setSavingColors(true);
+    try {
+      await saveContent({ categoryColors: nextColors });
+      setNotice(`Updated color for "${PRODUCT_CATEGORIES.find((c) => c.id === catId)?.shortName || catId}" live on website.`);
+    } catch (err) {
+      setNotice(`Failed to save color: ${err?.message || 'Firestore error'}`);
+    } finally {
+      setSavingColors(false);
+    }
+  };
+
+  const handleResetCategoryColors = async () => {
+    const defaults = Object.fromEntries(PRODUCT_CATEGORIES.map((c) => [c.id, c.accent]));
+    setSavingColors(true);
+    try {
+      await saveContent({ categoryColors: defaults });
+      setNotice('Reset all category colors to defaults live on website.');
+    } finally {
+      setSavingColors(false);
+    }
+  };
 
   const filtered = products.filter((p) => {
     const matchCat = catFilter === 'all' || p.categoryId === catFilter;
@@ -92,6 +132,26 @@ export default function AdminProductsTab() {
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <button
             type="button"
+            onClick={() => setShowColorPanel((v) => !v)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '10px 14px',
+              borderRadius: '10px',
+              border: '1px solid #cbd5e1',
+              background: showColorPanel ? '#f0f9ff' : '#ffffff',
+              color: showColorPanel ? '#0369a1' : '#334155',
+              fontWeight: 600,
+              fontSize: '0.84rem',
+            }}
+          >
+            <Palette size={14} />
+            <span>Category Colors</span>
+            {showColorPanel ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+          </button>
+          <button
+            type="button"
             onClick={handleSeedAll}
             disabled={saving}
             style={{
@@ -143,6 +203,117 @@ export default function AdminProductsTab() {
         </div>
       )}
 
+      {showColorPanel && (
+        <div
+          style={{
+            marginBottom: '20px',
+            padding: '16px',
+            borderRadius: '16px',
+            background: '#f8fafc',
+            border: '1px solid #e2e8f0',
+          }}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
+            <div>
+              <div style={{ fontWeight: 700, fontSize: '0.94rem', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '7px' }}>
+                <Palette size={16} color="#0284c7" />
+                <span>Category Badge &amp; Accent Colors (Instant Live Update)</span>
+              </div>
+              <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                Select dark, normal, or light colors per category. Changes update the live Products page immediately.
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleResetCategoryColors}
+              disabled={savingColors}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '7px 12px',
+                borderRadius: '8px',
+                border: '1px solid #cbd5e1',
+                background: '#ffffff',
+                color: '#475569',
+                fontSize: '0.78rem',
+                fontWeight: 600,
+              }}
+            >
+              <RotateCcw size={13} />
+              <span>Reset Colors</span>
+            </button>
+          </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+              gap: '10px',
+            }}
+          >
+            {PRODUCT_CATEGORIES.map((cat) => {
+              const current = categoryColors[cat.id] || cat.accent;
+              return (
+                <div
+                  key={cat.id}
+                  style={{
+                    background: '#ffffff',
+                    border: '1px solid #e2e8f0',
+                    borderRadius: '12px',
+                    padding: '10px 12px',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                    <span style={{ fontWeight: 700, fontSize: '0.82rem', color: '#0f172a' }}>
+                      {cat.shortName}
+                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <input
+                        type="color"
+                        value={current}
+                        onChange={(e) => handleCategoryColorChange(cat.id, e.target.value)}
+                        title={`Pick custom color for ${cat.shortName}`}
+                        style={{
+                          width: '28px',
+                          height: '24px',
+                          border: '1px solid #cbd5e1',
+                          borderRadius: '6px',
+                          padding: 0,
+                          background: 'transparent',
+                          cursor: 'pointer',
+                        }}
+                      />
+                      <span className="font-mono" style={{ fontSize: '0.72rem', color: '#64748b' }}>
+                        {current}
+                      </span>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                    {COLOR_PRESETS.map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        onClick={() => handleCategoryColorChange(cat.id, hex)}
+                        title={hex}
+                        style={{
+                          width: '16px',
+                          height: '16px',
+                          borderRadius: '4px',
+                          background: hex,
+                          border: current.toLowerCase() === hex.toLowerCase() ? '2px solid #0f172a' : '1px solid rgba(15,23,42,0.18)',
+                          padding: 0,
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Search + Category Filter */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '18px' }}>
         <div style={{ position: 'relative', flex: '1 1 240px' }}>
@@ -182,19 +353,39 @@ export default function AdminProductsTab() {
         </select>
       </div>
 
-      {/* Add / Edit Modal or Inline Form */}
+      {/* Add / Edit Product Modal */}
       {editing && (
-        <form
-          onSubmit={handleSave}
-          noValidate
+        <div
+          onClick={() => { setEditing(null); setFormErrors({}); }}
           style={{
-            padding: '20px',
-            borderRadius: '16px',
-            background: '#f8fafc',
-            border: '1.5px solid #0284c7',
-            marginBottom: '20px',
+            position: 'fixed',
+            inset: 0,
+            zIndex: 120,
+            background: 'rgba(15, 23, 42, 0.58)',
+            backdropFilter: 'blur(4px)',
+            WebkitBackdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '18px',
           }}
         >
+          <form
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={handleSave}
+            noValidate
+            style={{
+              width: '100%',
+              maxWidth: '680px',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+              padding: '24px',
+              borderRadius: '20px',
+              background: '#ffffff',
+              border: '1.5px solid #0284c7',
+              boxShadow: '0 28px 60px -15px rgba(15, 23, 42, 0.45)',
+            }}
+          >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
             <h3 className="font-display" style={{ fontSize: '1.08rem', fontWeight: 700, color: '#0369a1' }}>
               {editing.id ? `Edit ${editing.code}` : 'Add New Product'}
@@ -272,7 +463,8 @@ export default function AdminProductsTab() {
               <span>{saving ? 'Saving...' : 'Save Product'}</span>
             </button>
           </div>
-        </form>
+          </form>
+        </div>
       )}
 
       {/* Products List */}
