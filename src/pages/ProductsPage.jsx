@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Search, FlaskConical, ArrowRight, CheckCircle2, Filter } from 'lucide-react';
 import { PRODUCT_CATEGORIES, sortProductsByCategory } from '../data/productsData';
 import { useSiteContent } from '../context/SiteContentContext';
+import SeoHead from '../components/SeoHead';
 
 function isLightHex(hex) {
   if (!hex || typeof hex !== 'string' || !hex.startsWith('#') || hex.length < 7) return false;
@@ -49,6 +50,31 @@ export default function ProductsPage() {
 
   return (
     <div className="glass-page-bg" style={{ paddingTop: '96px', paddingBottom: '88px', minHeight: '100vh' }}>
+      <SeoHead
+        title={
+          activeCategoryObj
+            ? `${activeCategoryObj.name} | ${content.companyName || 'INTECH CHEMICALS'}`
+            : `44+ Water Treatment Chemicals & Formulations | ${content.companyName || 'INTECH CHEMICALS'}`
+        }
+        description={
+          activeCategoryObj
+            ? `${activeCategoryObj.name} by INTECH CHEMICALS: ${activeCategoryObj.description}`
+            : content.productsPageDescription
+        }
+        keywords="INTECH BC-411, INTECH CT-825P, INTECH RC-907, boiler chemicals, cooling tower biocides, RO antiscalant, descaling chemicals, ETP defoamer, STP bioculture"
+        path={selectedCategory === 'all' ? '/products' : `/products?category=${selectedCategory}`}
+        schema={{
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: activeCategoryObj ? activeCategoryObj.name : 'INTECH CHEMICALS Product Catalog',
+          numberOfItems: filteredProducts.length,
+          itemListElement: filteredProducts.slice(0, 20).map((p, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            name: `${p.code} — ${p.subCategory} (${p.application})`,
+          })),
+        }}
+      />
       <div className="container">
         {/* Header */}
         <motion.div
@@ -216,7 +242,7 @@ export default function ProductsPage() {
                   </div>
 
                   <Link
-                    to={`/contact?product=${encodeURIComponent(product.code)}`}
+                    to={`/quote?product=${encodeURIComponent(product.code)}`}
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',

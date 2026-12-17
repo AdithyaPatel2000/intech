@@ -42,6 +42,7 @@ import AdminProfileTab from './admin/AdminProfileTab';
 import AdminGalleryTab from './admin/AdminGalleryTab';
 import MediaUploadField from '../components/MediaUploadField';
 import WaterCanvas from '../components/WaterCanvas';
+import SeoHead from '../components/SeoHead';
 import { isValidEmail, validateSiteContentForm } from '../utils/validation';
 
 export default function AdminPage() {
@@ -242,6 +243,7 @@ export default function AdminPage() {
           background: 'radial-gradient(circle at 20% 20%, #092b54 0%, #05162d 52%, #020813 100%)',
         }}
       >
+        <SeoHead title="Admin Portal | INTECH CHEMICALS" path="/admin" noindex />
         {/* Animated Molecular Water Particles */}
         <div
           aria-hidden="true"
@@ -866,6 +868,7 @@ export default function AdminPage() {
                   { id: 'home', label: 'Home Page' },
                   { id: 'products-services', label: 'Products & Services' },
                   { id: 'about', label: 'About & Quality Policy' },
+                  { id: 'quote', label: 'Quote Page' },
                   { id: 'contact', label: 'Contact & Locations' },
                   { id: 'brand-footer', label: 'Brand & Footer' },
                 ].map((sec) => {
@@ -994,6 +997,51 @@ export default function AdminPage() {
                     <Field label="Dealership CTA Headline" value={formState.dealershipHeadline} onChange={(v) => setFormState({ ...formState, dealershipHeadline: v })} />
                     <Field label="Dealership CTA Description" multiline value={formState.dealershipDescription} onChange={(v) => setFormState({ ...formState, dealershipDescription: v })} />
                     <Field label="Hero Card Location Label" value={formState.heroCardLocation} onChange={(v) => setFormState({ ...formState, heroCardLocation: v })} />
+                  </div>
+
+                  {/* Hero Highlight Stats Cards (Editable) */}
+                  <div style={{ marginTop: '16px', paddingTop: '14px', borderTop: '1px solid #e2e8f0' }}>
+                    <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#0f172a', marginBottom: '10px' }}>
+                      Home Hero Stats Strip (Experience, Customers, States &amp; Formulations)
+                    </div>
+                    <div className="grid-2" style={{ gap: '12px' }}>
+                      {(formState.stats || []).map((st, idx) => (
+                        <div key={idx} style={{ padding: '12px', borderRadius: '12px', background: '#ffffff', border: '1px solid #e2e8f0' }}>
+                          <div style={{ fontSize: '0.76rem', fontWeight: 700, color: '#0284c7', marginBottom: '8px' }}>
+                            Stat Card {idx + 1}
+                          </div>
+                          <div className="grid-3" style={{ gap: '8px' }}>
+                            <Field
+                              label="Value"
+                              value={st.value}
+                              onChange={(v) => {
+                                const next = [...(formState.stats || [])];
+                                next[idx] = { ...next[idx], value: v };
+                                setFormState({ ...formState, stats: next });
+                              }}
+                            />
+                            <Field
+                              label="Title"
+                              value={st.label}
+                              onChange={(v) => {
+                                const next = [...(formState.stats || [])];
+                                next[idx] = { ...next[idx], label: v };
+                                setFormState({ ...formState, stats: next });
+                              }}
+                            />
+                            <Field
+                              label="Subtitle"
+                              value={st.sub}
+                              onChange={(v) => {
+                                const next = [...(formState.stats || [])];
+                                next[idx] = { ...next[idx], sub: v };
+                                setFormState({ ...formState, stats: next });
+                              }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
 
                   {/* Custom Hero Video & Poster Upload */}
@@ -1153,6 +1201,55 @@ export default function AdminPage() {
                     <Field label="About Paragraph 4" multiline value={formState.aboutPara4} onChange={(v) => setFormState({ ...formState, aboutPara4: v })} />
                   </div>
                 </EditorSection>
+              )}
+
+              {pageSectionTab === 'quote' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                  <EditorSection title="Get Quote Page Header & Pack Sizes">
+                    <div className="grid-2" style={{ gap: '14px' }}>
+                      <Field label="Quote Top Badge" value={formState.quotePageBadge} onChange={(v) => setFormState({ ...formState, quotePageBadge: v })} />
+                      <Field label="Quote Page Title" value={formState.quotePageTitle} onChange={(v) => setFormState({ ...formState, quotePageTitle: v })} />
+                    </div>
+                    <Field label="Quote Page Description" multiline value={formState.quotePageDescription} onChange={(v) => setFormState({ ...formState, quotePageDescription: v })} />
+                    <Field
+                      label="Available Pack Sizes (one per line)"
+                      multiline
+                      rows={4}
+                      value={(formState.quotePackSizes || []).join('\n')}
+                      onChange={(v) =>
+                        setFormState({
+                          ...formState,
+                          quotePackSizes: v.split('\n').map((s) => s.trim()).filter(Boolean),
+                        })
+                      }
+                    />
+                  </EditorSection>
+
+                  <EditorSection title="Why Source Direct Benefits (Quote Page)">
+                    {(formState.quoteBenefits || []).map((b, idx) => (
+                      <div key={idx} className="grid-2" style={{ gap: '12px', marginBottom: '10px', padding: '12px', background: '#ffffff', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+                        <Field
+                          label={`Benefit ${idx + 1} Title`}
+                          value={b.title}
+                          onChange={(v) => {
+                            const next = [...(formState.quoteBenefits || [])];
+                            next[idx] = { ...next[idx], title: v };
+                            setFormState({ ...formState, quoteBenefits: next });
+                          }}
+                        />
+                        <Field
+                          label={`Benefit ${idx + 1} Description`}
+                          value={b.desc}
+                          onChange={(v) => {
+                            const next = [...(formState.quoteBenefits || [])];
+                            next[idx] = { ...next[idx], desc: v };
+                            setFormState({ ...formState, quoteBenefits: next });
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </EditorSection>
+                </div>
               )}
 
               {pageSectionTab === 'contact' && (

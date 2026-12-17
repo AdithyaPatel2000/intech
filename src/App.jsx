@@ -12,6 +12,7 @@ import ServicesPage from './pages/ServicesPage';
 import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
 import GalleryPage from './pages/GalleryPage';
+import QuotePage from './pages/QuotePage';
 import AdminPage from './pages/AdminPage';
 
 function ScrollToTop() {
@@ -44,6 +45,7 @@ function AppShell() {
             <Route path="/about" element={<AboutPage />} />
             <Route path="/gallery" element={<GalleryPage />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="/quote" element={<QuotePage />} />
             <Route path="/admin" element={<AdminPage />} />
           </Routes>
         </motion.div>

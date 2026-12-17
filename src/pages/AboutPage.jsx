@@ -3,12 +3,19 @@ import { ShieldCheck, Award, Building2 } from 'lucide-react';
 import { COMPANY_INFO } from '../data/companyData';
 import { useSiteContent } from '../context/SiteContentContext';
 import BrandWordmark from '../components/BrandWordmark';
+import SeoHead from '../components/SeoHead';
 
 export default function AboutPage() {
   const { content } = useSiteContent();
   const paragraphs = [content.aboutPara1, content.aboutPara2, content.aboutPara3, content.aboutPara4].filter(Boolean);
   return (
     <div className="glass-page-bg" style={{ paddingTop: '96px', paddingBottom: '88px', minHeight: '100vh' }}>
+      <SeoHead
+        title={`About ${content.companyName || 'INTECH CHEMICALS'} | ISO 9001:2015 Certified Since 2005`}
+        description="Established in 2005 in Hyderabad, ISO 9001:2015 certified INTECH CHEMICALS serves Power, Pharma, Sugar & Rice Mill industries across Telangana, Andhra Pradesh & India."
+        keywords="About INTECH CHEMICALS, ISO 9001:2015 water treatment company Hyderabad, IDA Jeedimetla chemical manufacturer, S. Surender Reddy"
+        path="/about"
+      />
       <div className="container">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -29,11 +36,11 @@ export default function AboutPage() {
             />
             <div>
               <div style={{ color: '#0284c7', fontSize: '0.82rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '6px' }}>
-                Company Profile • Since {content.established}
+                ISO 9001:2015 Certified • Since {content.established}
               </div>
               <h1 className="font-display" style={{ fontSize: 'clamp(1.85rem, 3vw, 2.5rem)', fontWeight: 800, color: '#0f172a', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
                 <span>About</span>
-                <BrandWordmark name={content.companyName} color="#0284c7" height={28} />
+                <BrandWordmark name={content.companyName} color="#074785" height={28} />
               </h1>
             </div>
           </div>

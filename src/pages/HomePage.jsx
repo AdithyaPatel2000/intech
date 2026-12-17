@@ -14,21 +14,29 @@ import {
 import WaterCanvas from '../components/WaterCanvas';
 import TreatmentFlowSection from '../components/TreatmentFlowSection';
 import BrandWordmark from '../components/BrandWordmark';
+import SeoHead from '../components/SeoHead';
+import HeroWaterDropletBadge from '../components/HeroWaterDropletBadge';
 import { PRODUCT_CATEGORIES } from '../data/productsData';
 import { COMPANY_INFO } from '../data/companyData';
 import { useSiteContent } from '../context/SiteContentContext';
 
 const STATS = [
-  { value: '2005', label: 'Established Heritage', sub: '20+ Years Excellence' },
-  { value: '44+', label: 'Specialty Formulations', sub: 'BC, CT, RC, MC, DS, FS' },
-  { value: '9', label: 'Treatment Divisions', sub: 'Total Water Solutions' },
-  { value: '24×7', label: '365 Days Support', sub: 'Pan-India Service' },
+  { value: '2005', label: 'Established Year', sub: '20+ Years Experience' },
+  { value: '32+', label: 'Satisfied Customers', sub: 'Power & Pharma Sector' },
+  { value: 'AP & TS', label: 'States We Serve', sub: 'Andhra & Telangana' },
+  { value: '44+', label: 'Specialty Formulations', sub: '24×7 Technical Support' },
 ];
 
 export default function HomePage() {
   const { content } = useSiteContent();
   return (
     <div>
+      <SeoHead
+        title={`${content.companyName || 'INTECH CHEMICALS'} | ISO 9001:2015 Water Treatment Chemicals Since 2005`}
+        description="INTECH CHEMICALS (ISO 9001:2015 Certified, Est. 2005) — Leading manufacturer & supplier of Boiler, Cooling Tower, Chilling Plant, RO Antiscalant, Membrane Cleaning, Descaling, Fuel Additive, ETP & STP chemicals in Hyderabad, Telangana & AP."
+        keywords="INTECH CHEMICALS, water treatment chemicals Hyderabad, boiler chemicals, cooling tower chemicals, RO antiscalants, ETP STP chemicals, Telangana, Andhra Pradesh"
+        path="/"
+      />
       {/* 1. HERO SECTION — Full-Screen Water Treatment Banner Video + Molecular Overlay */}
       <section
         className="hero-section"
@@ -106,29 +114,7 @@ export default function HomePage() {
           >
             {/* Left Copy */}
             <div>
-              <motion.div
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55 }}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '10px',
-                  padding: '8px 16px',
-                  borderRadius: '999px',
-                  background: 'rgba(14, 165, 233, 0.16)',
-                  border: '1px solid rgba(56, 189, 248, 0.35)',
-                  color: '#7dd3fc',
-                  fontSize: '0.82rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.06em',
-                  textTransform: 'uppercase',
-                  marginBottom: '22px',
-                }}
-              >
-                <Droplets size={15} />
-                <span>{content.heroBadge}</span>
-              </motion.div>
+              <HeroWaterDropletBadge text={content.heroBadge} />
 
               <motion.h1
                 className="font-display"
@@ -359,7 +345,7 @@ export default function HomePage() {
               >
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#34d399', fontWeight: 600 }}>
                   <ShieldCheck size={15} />
-                  Confidence • Commitment • Responsibility
+                  ISO 9001:2015 Certified • Confidence • Commitment
                 </span>
                 <span className="font-mono" style={{ color: '#7dd3fc', fontWeight: 600 }}>
                   24×7 Support
@@ -746,7 +732,7 @@ export default function HomePage() {
         @media (max-width: 768px) {
           .hero-section {
             min-height: 92vh !important;
-            padding-top: 94px !important;
+            padding-top: 86px !important;
             padding-bottom: 92px !important;
           }
           .hero-scrim {

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Play, Camera, Image as ImageIcon, Film, X, LayoutGrid, ChevronLeft, ChevronRight } from 'lucide-react';
 import { GALLERY_CATEGORIES, DEFAULT_GALLERY_ITEMS } from '../data/galleryDefaults';
 import { subscribeGalleryItems } from '../firebase/galleryService';
+import SeoHead from '../components/SeoHead';
 
 export default function GalleryPage() {
   const [items, setItems] = useState(DEFAULT_GALLERY_ITEMS);
@@ -28,6 +29,12 @@ export default function GalleryPage() {
 
   return (
     <div className="glass-page-bg" style={{ paddingTop: '96px', paddingBottom: '88px', minHeight: '100vh' }}>
+      <SeoHead
+        title="Plant Media & Water Treatment Gallery | INTECH CHEMICALS"
+        description="Explore industrial boiler, cooling tower, RO plant, chilling circuit, and ETP clarifier photos and treatment process videos by INTECH CHEMICALS."
+        keywords="INTECH CHEMICALS gallery, RO plant photos, boiler treatment, cooling tower water treatment, ETP clarifiers"
+        path="/gallery"
+      />
       <div className="container">
         {/* Header */}
         <motion.div

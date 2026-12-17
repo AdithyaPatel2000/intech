@@ -10,11 +10,11 @@ export const DEFAULT_SITE_CONTENT = {
   shortName: COMPANY_INFO.shortName,
   established: COMPANY_INFO.established,
   tagline: COMPANY_INFO.tagline,
-  navSubtitle: 'Water Treatment • Since 2005',
+  navSubtitle: 'ISO 9001:2015 Certified • Since 2005',
   companyLogoUrl: '/assets/intech-hex-badge.jpeg',
   aboutLogoUrl: '/assets/intech-droplet.png',
   qualitySealUrl: '/assets/quality-seal.jpeg',
-  heroBadge: 'Total Water Treatment Chemical Manufacturers • Since 2005',
+  heroBadge: 'Manufacturing of Water Treatment Chemicals',
   heroTitleLine1: 'Pure Efficiency for',
   heroTitleHighlight: 'Industrial Water & Steam',
   heroDescription:
@@ -27,10 +27,10 @@ export const DEFAULT_SITE_CONTENT = {
   heroCardLocation: 'IDA Jeedimetla, Hyderabad • Since 2005',
   heroCardFooterText: 'Customer-Certified Sales & Service Credibility',
   stats: [
-    { value: '2005', label: 'Established Heritage', sub: '20+ Years Excellence' },
-    { value: '44+', label: 'Specialty Formulations', sub: 'BC, CT, RC, MC, DS, FS' },
-    { value: '9', label: 'Treatment Divisions', sub: 'Total Water Solutions' },
-    { value: '24×7', label: '365 Days Support', sub: 'Pan-India Service' },
+    { value: '2005', label: 'Established Year', sub: '20+ Years Experience' },
+    { value: '32+', label: 'Satisfied Customers', sub: 'Power & Pharma Sector' },
+    { value: 'AP & TS', label: 'States We Serve', sub: 'Andhra & Telangana' },
+    { value: '44+', label: 'Specialty Formulations', sub: '24×7 Technical Support' },
   ],
   flowSectionBadge: 'Interactive Treatment Process',
   flowSectionTitle: 'Precision Chemistry Across Every Plant Stage',
@@ -60,6 +60,23 @@ export const DEFAULT_SITE_CONTENT = {
   contactPageTitle: 'Enquiries & Contact Us',
   contactPageDescription:
     'We are open for Dealerships or Agencies in any state in India. Reach out for product quotes, Technical Data Sheets (TDS), plant audits, or dealership partnerships.',
+  quotePageBadge: 'Factory-Direct Pricing & Technical Data Sheets',
+  quotePageTitle: 'Request a Product Quote & TDS',
+  quotePageDescription:
+    'Select your chemical formulations, preferred pack size, and plant parameters for an instant commercial quotation and Technical Data Sheet.',
+  quotePackSizes: [
+    '35 / 50 Litre Carboy',
+    '200 Litre HDPE Drum',
+    '1000 Litre IBC Tank',
+    'Trial / Sample Pack',
+    'Annual Rate Contract (ARC)',
+  ],
+  quoteBenefits: [
+    { title: 'Factory-Direct Manufacturing', desc: 'Formulated at our IDA Jeedimetla facility in 35L, 50L, 200L & bulk packs.' },
+    { title: 'ISO 9001:2015 Certified Quality', desc: 'Every batch ships with Technical Data Sheet (TDS) & performance guarantee.' },
+    { title: 'Rapid Dispatch Across AP & Telangana', desc: 'Fast industrial supply across Hyderabad, AP, Telangana & pan-India.' },
+    { title: '24 × 7 Engineering Support', desc: 'On-site water testing, dosing calibration & boiler/RO audits included.' },
+  ],
   contactPerson: COMPANY_INFO.contactPerson,
   phonePrimary: COMPANY_INFO.phones[0],
   phoneSecondary: COMPANY_INFO.phones[1],
@@ -143,6 +160,22 @@ export function SiteContentProvider({ children }) {
           const data = snap.data();
           if (data.companyLogoUrl === '/assets/intech-hex-badge.svg') {
             data.companyLogoUrl = '/assets/intech-hex-badge.jpeg';
+          }
+          if (!data.navSubtitle || data.navSubtitle.trim().toLowerCase() === 'water treatment • since 2005') {
+            data.navSubtitle = DEFAULT_SITE_CONTENT.navSubtitle;
+          }
+          if (
+            !data.heroBadge ||
+            data.heroBadge.trim().toLowerCase().startsWith('total water treatment chemical manufacturers') ||
+            data.heroBadge.trim().toLowerCase().startsWith('iso 9001:2015 certified • water treatment')
+          ) {
+            data.heroBadge = DEFAULT_SITE_CONTENT.heroBadge;
+          }
+          if (
+            !Array.isArray(data.stats) ||
+            (data.stats.length === 4 && data.stats[1]?.value === '44+' && data.stats[2]?.value === '9')
+          ) {
+            data.stats = DEFAULT_SITE_CONTENT.stats;
           }
           setContent((prev) => ({
             ...prev,

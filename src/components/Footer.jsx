@@ -41,7 +41,7 @@ export default function Footer() {
                   <BrandWordmark name={content.companyName} color="#ffffff" height={19} />
                 </div>
                 <div style={{ color: '#38bdf8', fontSize: '0.78rem', fontWeight: 600 }}>
-                  ESTABLISHED {content.established}
+                  ISO 9001:2015 CERTIFIED • EST. {content.established}
                 </div>
               </div>
             </div>

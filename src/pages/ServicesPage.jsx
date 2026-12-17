@@ -2,12 +2,19 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Wrench, ArrowRight, CheckCircle2, Clock } from 'lucide-react';
 import { useSiteContent } from '../context/SiteContentContext';
+import SeoHead from '../components/SeoHead';
 
 export default function ServicesPage() {
   const { content } = useSiteContent();
   const servicesList = content.services || [];
   return (
     <div className="glass-page-bg" style={{ paddingTop: '96px', paddingBottom: '88px', minHeight: '100vh' }}>
+      <SeoHead
+        title={`Water Treatment Engineering Services | ${content.companyName || 'INTECH CHEMICALS'}`}
+        description={content.servicesPageDescription}
+        keywords="water treatment services Hyderabad, boiler chemical dosing, RO membrane CIP cleaning, cooling tower treatment, ETP STP plant audit, descaling service"
+        path="/services"
+      />
       <div className="container">
         <motion.div
           initial={{ opacity: 0, y: 18 }}

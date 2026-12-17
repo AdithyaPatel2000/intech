@@ -8,6 +8,7 @@ import { isFirebaseConfigured } from '../firebase/config';
 import { useSiteContent } from '../context/SiteContentContext';
 import { validateContactForm } from '../utils/validation';
 import BrandWordmark from '../components/BrandWordmark';
+import SeoHead from '../components/SeoHead';
 
 export default function ContactPage() {
   const { content } = useSiteContent();
@@ -75,6 +76,12 @@ export default function ContactPage() {
 
   return (
     <div className="glass-page-bg" style={{ paddingTop: '96px', paddingBottom: '88px', minHeight: '100vh' }}>
+      <SeoHead
+        title={`Enquiries & Contact Us | ${content.companyName || 'INTECH CHEMICALS'} Hyderabad`}
+        description="Contact INTECH CHEMICALS in IDA Jeedimetla, Hyderabad (+91 98495 52922) for water treatment chemical enquiries, plant audits, and state dealerships across India."
+        keywords="INTECH CHEMICALS contact, Jeedimetla Hyderabad chemical factory, water treatment dealership India, +91 98495 52922"
+        path="/contact"
+      />
       <div className="container">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -622,7 +629,7 @@ export default function ContactPage() {
                         >
                           <BrandWordmark
                             name={mapTitle}
-                            color="#0f172a"
+                            color="#074785"
                             height={17}
                           />
                         </div>

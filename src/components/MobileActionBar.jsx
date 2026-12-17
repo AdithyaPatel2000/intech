@@ -70,7 +70,7 @@ export default function MobileActionBar() {
       </a>
 
       <Link
-        to="/contact"
+        to="/quote"
         style={{
           display: 'flex',
           flexDirection: 'column',
@@ -79,8 +79,8 @@ export default function MobileActionBar() {
           gap: '3px',
           padding: '6px 4px',
           borderRadius: '10px',
-          background: pathname === '/contact' ? 'rgba(56, 189, 248, 0.18)' : 'transparent',
-          color: pathname === '/contact' ? '#38bdf8' : '#e2e8f0',
+          background: pathname === '/quote' ? 'rgba(56, 189, 248, 0.18)' : 'transparent',
+          color: pathname === '/quote' ? '#38bdf8' : '#e2e8f0',
           fontSize: '0.72rem',
           fontWeight: 600,
         }}

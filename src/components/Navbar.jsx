@@ -95,7 +95,7 @@ export default function Navbar() {
             <div style={{ lineHeight: 1, marginBottom: '3px' }}>
               <BrandWordmark
                 name={content.companyName}
-                color={solidHeader ? '#0284c7' : '#ffffff'}
+                color={solidHeader ? '#074785' : '#ffffff'}
                 height={18}
                 className="nav-brand-wordmark"
               />
@@ -113,7 +113,7 @@ export default function Navbar() {
                 textOverflow: 'ellipsis',
               }}
             >
-              Water Treatment • Since 2005
+              {content.navSubtitle || 'ISO 9001:2015 Certified • Since 2005'}
             </div>
           </div>
         </Link>
@@ -211,7 +211,7 @@ export default function Navbar() {
         </LayoutGroup>
 
         <div className="desktop-nav" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <Link to="/contact" className="btn-primary" style={{ padding: '10px 18px', fontSize: '0.86rem', minHeight: '40px' }}>
+          <Link to="/quote" className="btn-primary" style={{ padding: '10px 18px', fontSize: '0.86rem', minHeight: '40px' }}>
             <span>Get Quote</span>
             <ArrowRight size={15} />
           </Link>
@@ -295,7 +295,7 @@ export default function Navbar() {
                   <PhoneCall size={15} />
                   <span>Call Now</span>
                 </a>
-                <Link to="/contact" className="btn-primary" style={{ fontSize: '0.86rem', padding: '10px 12px' }}>
+                <Link to="/quote" className="btn-primary" style={{ fontSize: '0.86rem', padding: '10px 12px' }}>
                   <span>Get Quote</span>
                   <ArrowRight size={15} />
                 </Link>
